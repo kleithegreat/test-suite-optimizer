@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rtso"
+version = "0.1.0"
+description = "Regression Test Suite Optimizer: cost-optimal regression test selection via weighted set cover"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy", "scipy", "coverage>=7"]
+
+[project.optional-dependencies]
+dev = ["pytest", "hypothesis", "matplotlib"]
+
+[project.scripts]
+rtso = "rtso.cli:main"
+
+[project.entry-points.pytest11]
+# not auto-enabled: the plugin only activates when --rtso-out is given
+rtso = "rtso.collect.pytest_plugin"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["slow: end-to-end tests that spawn pytest subprocesses"]
+
+[tool.ruff]
+line-length = 120
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E731", "E741", "B905"]

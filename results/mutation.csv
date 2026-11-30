@@ -1,0 +1,939 @@
+mutant,function,op,strategy,detected,time,n_tests,n_failing,n_covering
+shopkit/catalog.py:0,shopkit/catalog.py::Product.is_taxable,ROR,optimal (r=1),0.0,0.000595,1,6,14
+shopkit/catalog.py:0,shopkit/catalog.py::Product.is_taxable,ROR,greedy,0.0,0.000595,1,6,14
+shopkit/catalog.py:0,shopkit/catalog.py::Product.is_taxable,ROR,reverse-delete,0.0,0.000595,1,6,14
+shopkit/catalog.py:0,shopkit/catalog.py::Product.is_taxable,ROR,random cover,0.3,0.3692306,1,6,14
+shopkit/catalog.py:0,shopkit/catalog.py::Product.is_taxable,ROR,optimal (r=2),1.0,0.001204,2,6,14
+shopkit/catalog.py:0,shopkit/catalog.py::Product.is_taxable,ROR,optimal (r=3),1.0,0.001859,3,6,14
+shopkit/catalog.py:0,shopkit/catalog.py::Product.is_taxable,ROR,safe (all covering),1.0,3.670786,14,6,14
+shopkit/catalog.py:1,shopkit/catalog.py::Product.is_taxable,RET,optimal (r=1),0.0,0.000595,1,5,14
+shopkit/catalog.py:1,shopkit/catalog.py::Product.is_taxable,RET,greedy,0.0,0.000595,1,5,14
+shopkit/catalog.py:1,shopkit/catalog.py::Product.is_taxable,RET,reverse-delete,0.0,0.000595,1,5,14
+shopkit/catalog.py:1,shopkit/catalog.py::Product.is_taxable,RET,random cover,0.25,0.3692306,1,5,14
+shopkit/catalog.py:1,shopkit/catalog.py::Product.is_taxable,RET,optimal (r=2),0.0,0.001204,2,5,14
+shopkit/catalog.py:1,shopkit/catalog.py::Product.is_taxable,RET,optimal (r=3),1.0,0.001859,3,5,14
+shopkit/catalog.py:1,shopkit/catalog.py::Product.is_taxable,RET,safe (all covering),1.0,3.670786,14,5,14
+shopkit/catalog.py:2,shopkit/catalog.py::Catalog.add,ROR,optimal (r=1),1.0,0.00049,1,19,19
+shopkit/catalog.py:2,shopkit/catalog.py::Catalog.add,ROR,greedy,1.0,0.00049,1,19,19
+shopkit/catalog.py:2,shopkit/catalog.py::Catalog.add,ROR,reverse-delete,1.0,0.00049,1,19,19
+shopkit/catalog.py:2,shopkit/catalog.py::Catalog.add,ROR,random cover,1.0,0.2312365,1,19,19
+shopkit/catalog.py:2,shopkit/catalog.py::Catalog.add,ROR,optimal (r=2),1.0,0.00101,2,19,19
+shopkit/catalog.py:2,shopkit/catalog.py::Catalog.add,ROR,optimal (r=3),1.0,0.001566,3,19,19
+shopkit/catalog.py:2,shopkit/catalog.py::Catalog.add,ROR,safe (all covering),1.0,3.824605,19,19,19
+shopkit/catalog.py:3,shopkit/catalog.py::Catalog.add,NEG,optimal (r=1),1.0,0.00049,1,19,19
+shopkit/catalog.py:3,shopkit/catalog.py::Catalog.add,NEG,greedy,1.0,0.00049,1,19,19
+shopkit/catalog.py:3,shopkit/catalog.py::Catalog.add,NEG,reverse-delete,1.0,0.00049,1,19,19
+shopkit/catalog.py:3,shopkit/catalog.py::Catalog.add,NEG,random cover,1.0,0.2312365,1,19,19
+shopkit/catalog.py:3,shopkit/catalog.py::Catalog.add,NEG,optimal (r=2),1.0,0.00101,2,19,19
+shopkit/catalog.py:3,shopkit/catalog.py::Catalog.add,NEG,optimal (r=3),1.0,0.001566,3,19,19
+shopkit/catalog.py:3,shopkit/catalog.py::Catalog.add,NEG,safe (all covering),1.0,3.824605,19,19,19
+shopkit/catalog.py:6,shopkit/catalog.py::Catalog.add,NEG,optimal (r=1),1.0,0.00049,1,19,19
+shopkit/catalog.py:6,shopkit/catalog.py::Catalog.add,NEG,greedy,1.0,0.00049,1,19,19
+shopkit/catalog.py:6,shopkit/catalog.py::Catalog.add,NEG,reverse-delete,1.0,0.00049,1,19,19
+shopkit/catalog.py:6,shopkit/catalog.py::Catalog.add,NEG,random cover,1.0,0.2312365,1,19,19
+shopkit/catalog.py:6,shopkit/catalog.py::Catalog.add,NEG,optimal (r=2),1.0,0.00101,2,19,19
+shopkit/catalog.py:6,shopkit/catalog.py::Catalog.add,NEG,optimal (r=3),1.0,0.001566,3,19,19
+shopkit/catalog.py:6,shopkit/catalog.py::Catalog.add,NEG,safe (all covering),1.0,3.824605,19,19,19
+shopkit/catalog.py:7,shopkit/catalog.py::Catalog.get,RET,optimal (r=1),1.0,0.000595,1,12,12
+shopkit/catalog.py:7,shopkit/catalog.py::Catalog.get,RET,greedy,1.0,0.000595,1,12,12
+shopkit/catalog.py:7,shopkit/catalog.py::Catalog.get,RET,reverse-delete,1.0,0.000595,1,12,12
+shopkit/catalog.py:7,shopkit/catalog.py::Catalog.get,RET,random cover,1.0,0.4443747,1,12,12
+shopkit/catalog.py:7,shopkit/catalog.py::Catalog.get,RET,optimal (r=2),1.0,0.001204,2,12,12
+shopkit/catalog.py:7,shopkit/catalog.py::Catalog.get,RET,optimal (r=3),1.0,0.00182,3,12,12
+shopkit/catalog.py:7,shopkit/catalog.py::Catalog.get,RET,safe (all covering),1.0,3.669382,12,12,12
+shopkit/catalog.py:8,shopkit/catalog.py::Catalog.search,ROR,optimal (r=1),1.0,0.00052,1,3,3
+shopkit/catalog.py:8,shopkit/catalog.py::Catalog.search,ROR,greedy,1.0,0.00052,1,3,3
+shopkit/catalog.py:8,shopkit/catalog.py::Catalog.search,ROR,reverse-delete,1.0,0.00052,1,3,3
+shopkit/catalog.py:8,shopkit/catalog.py::Catalog.search,ROR,random cover,1.0,0.11324575,1,3,3
+shopkit/catalog.py:8,shopkit/catalog.py::Catalog.search,ROR,optimal (r=2),1.0,0.0011359999999999999,2,3,3
+shopkit/catalog.py:8,shopkit/catalog.py::Catalog.search,ROR,optimal (r=3),1.0,0.752905,3,3,3
+shopkit/catalog.py:8,shopkit/catalog.py::Catalog.search,ROR,safe (all covering),1.0,0.752905,3,3,3
+shopkit/catalog.py:9,shopkit/catalog.py::Catalog.search,ROR,optimal (r=1),1.0,0.00052,1,3,3
+shopkit/catalog.py:9,shopkit/catalog.py::Catalog.search,ROR,greedy,1.0,0.00052,1,3,3
+shopkit/catalog.py:9,shopkit/catalog.py::Catalog.search,ROR,reverse-delete,1.0,0.00052,1,3,3
+shopkit/catalog.py:9,shopkit/catalog.py::Catalog.search,ROR,random cover,1.0,0.11324575,1,3,3
+shopkit/catalog.py:9,shopkit/catalog.py::Catalog.search,ROR,optimal (r=2),1.0,0.0011359999999999999,2,3,3
+shopkit/catalog.py:9,shopkit/catalog.py::Catalog.search,ROR,optimal (r=3),1.0,0.752905,3,3,3
+shopkit/catalog.py:9,shopkit/catalog.py::Catalog.search,ROR,safe (all covering),1.0,0.752905,3,3,3
+shopkit/catalog.py:10,shopkit/catalog.py::Catalog.search,LCR,optimal (r=1),1.0,0.00052,1,3,3
+shopkit/catalog.py:10,shopkit/catalog.py::Catalog.search,LCR,greedy,1.0,0.00052,1,3,3
+shopkit/catalog.py:10,shopkit/catalog.py::Catalog.search,LCR,reverse-delete,1.0,0.00052,1,3,3
+shopkit/catalog.py:10,shopkit/catalog.py::Catalog.search,LCR,random cover,1.0,0.11324575,1,3,3
+shopkit/catalog.py:10,shopkit/catalog.py::Catalog.search,LCR,optimal (r=2),1.0,0.0011359999999999999,2,3,3
+shopkit/catalog.py:10,shopkit/catalog.py::Catalog.search,LCR,optimal (r=3),1.0,0.752905,3,3,3
+shopkit/catalog.py:10,shopkit/catalog.py::Catalog.search,LCR,safe (all covering),1.0,0.752905,3,3,3
+shopkit/catalog.py:11,shopkit/catalog.py::Catalog.search,RET,optimal (r=1),1.0,0.00052,1,3,3
+shopkit/catalog.py:11,shopkit/catalog.py::Catalog.search,RET,greedy,1.0,0.00052,1,3,3
+shopkit/catalog.py:11,shopkit/catalog.py::Catalog.search,RET,reverse-delete,1.0,0.00052,1,3,3
+shopkit/catalog.py:11,shopkit/catalog.py::Catalog.search,RET,random cover,1.0,0.11324575,1,3,3
+shopkit/catalog.py:11,shopkit/catalog.py::Catalog.search,RET,optimal (r=2),1.0,0.0011359999999999999,2,3,3
+shopkit/catalog.py:11,shopkit/catalog.py::Catalog.search,RET,optimal (r=3),1.0,0.752905,3,3,3
+shopkit/catalog.py:11,shopkit/catalog.py::Catalog.search,RET,safe (all covering),1.0,0.752905,3,3,3
+shopkit/catalog.py:12,shopkit/catalog.py::Catalog.by_category,ROR,optimal (r=1),1.0,0.000556,1,1,1
+shopkit/catalog.py:12,shopkit/catalog.py::Catalog.by_category,ROR,greedy,1.0,0.000556,1,1,1
+shopkit/catalog.py:12,shopkit/catalog.py::Catalog.by_category,ROR,reverse-delete,1.0,0.000556,1,1,1
+shopkit/catalog.py:12,shopkit/catalog.py::Catalog.by_category,ROR,random cover,1.0,0.000556,1,1,1
+shopkit/catalog.py:12,shopkit/catalog.py::Catalog.by_category,ROR,optimal (r=2),1.0,0.000556,1,1,1
+shopkit/catalog.py:12,shopkit/catalog.py::Catalog.by_category,ROR,optimal (r=3),1.0,0.000556,1,1,1
+shopkit/catalog.py:12,shopkit/catalog.py::Catalog.by_category,ROR,safe (all covering),1.0,0.000556,1,1,1
+shopkit/catalog.py:13,shopkit/catalog.py::Catalog.by_category,RET,optimal (r=1),1.0,0.000556,1,1,1
+shopkit/catalog.py:13,shopkit/catalog.py::Catalog.by_category,RET,greedy,1.0,0.000556,1,1,1
+shopkit/catalog.py:13,shopkit/catalog.py::Catalog.by_category,RET,reverse-delete,1.0,0.000556,1,1,1
+shopkit/catalog.py:13,shopkit/catalog.py::Catalog.by_category,RET,random cover,1.0,0.000556,1,1,1
+shopkit/catalog.py:13,shopkit/catalog.py::Catalog.by_category,RET,optimal (r=2),1.0,0.000556,1,1,1
+shopkit/catalog.py:13,shopkit/catalog.py::Catalog.by_category,RET,optimal (r=3),1.0,0.000556,1,1,1
+shopkit/catalog.py:13,shopkit/catalog.py::Catalog.by_category,RET,safe (all covering),1.0,0.000556,1,1,1
+shopkit/catalog.py:15,shopkit/catalog.py::Catalog.price_range,RET,optimal (r=1),1.0,0.00056,1,1,1
+shopkit/catalog.py:15,shopkit/catalog.py::Catalog.price_range,RET,greedy,1.0,0.00056,1,1,1
+shopkit/catalog.py:15,shopkit/catalog.py::Catalog.price_range,RET,reverse-delete,1.0,0.00056,1,1,1
+shopkit/catalog.py:15,shopkit/catalog.py::Catalog.price_range,RET,random cover,1.0,0.00056,1,1,1
+shopkit/catalog.py:15,shopkit/catalog.py::Catalog.price_range,RET,optimal (r=2),1.0,0.00056,1,1,1
+shopkit/catalog.py:15,shopkit/catalog.py::Catalog.price_range,RET,optimal (r=3),1.0,0.00056,1,1,1
+shopkit/catalog.py:15,shopkit/catalog.py::Catalog.price_range,RET,safe (all covering),1.0,0.00056,1,1,1
+shopkit/catalog.py:16,shopkit/catalog.py::Catalog.__len__,RET,optimal (r=1),1.0,0.000616,1,1,1
+shopkit/catalog.py:16,shopkit/catalog.py::Catalog.__len__,RET,greedy,1.0,0.000616,1,1,1
+shopkit/catalog.py:16,shopkit/catalog.py::Catalog.__len__,RET,reverse-delete,1.0,0.000616,1,1,1
+shopkit/catalog.py:16,shopkit/catalog.py::Catalog.__len__,RET,random cover,1.0,0.000616,1,1,1
+shopkit/catalog.py:16,shopkit/catalog.py::Catalog.__len__,RET,optimal (r=2),1.0,0.000616,1,1,1
+shopkit/catalog.py:16,shopkit/catalog.py::Catalog.__len__,RET,optimal (r=3),1.0,0.000616,1,1,1
+shopkit/catalog.py:16,shopkit/catalog.py::Catalog.__len__,RET,safe (all covering),1.0,0.000616,1,1,1
+shopkit/inventory.py:1,shopkit/inventory.py::Inventory.restock,ROR,optimal (r=1),0.0,0.00051,1,1,17
+shopkit/inventory.py:1,shopkit/inventory.py::Inventory.restock,ROR,greedy,0.0,0.00051,1,1,17
+shopkit/inventory.py:1,shopkit/inventory.py::Inventory.restock,ROR,reverse-delete,0.0,0.00051,1,1,17
+shopkit/inventory.py:1,shopkit/inventory.py::Inventory.restock,ROR,random cover,0.1,0.2666789,1,1,17
+shopkit/inventory.py:1,shopkit/inventory.py::Inventory.restock,ROR,optimal (r=2),0.0,0.0010340000000000002,2,1,17
+shopkit/inventory.py:1,shopkit/inventory.py::Inventory.restock,ROR,optimal (r=3),0.0,0.001561,3,1,17
+shopkit/inventory.py:1,shopkit/inventory.py::Inventory.restock,ROR,safe (all covering),1.0,3.824716,17,1,17
+shopkit/inventory.py:2,shopkit/inventory.py::Inventory.restock,NEG,optimal (r=1),1.0,0.00051,1,17,17
+shopkit/inventory.py:2,shopkit/inventory.py::Inventory.restock,NEG,greedy,1.0,0.00051,1,17,17
+shopkit/inventory.py:2,shopkit/inventory.py::Inventory.restock,NEG,reverse-delete,1.0,0.00051,1,17,17
+shopkit/inventory.py:2,shopkit/inventory.py::Inventory.restock,NEG,random cover,1.0,0.2666789,1,17,17
+shopkit/inventory.py:2,shopkit/inventory.py::Inventory.restock,NEG,optimal (r=2),1.0,0.0010340000000000002,2,17,17
+shopkit/inventory.py:2,shopkit/inventory.py::Inventory.restock,NEG,optimal (r=3),1.0,0.001561,3,17,17
+shopkit/inventory.py:2,shopkit/inventory.py::Inventory.restock,NEG,safe (all covering),1.0,3.824716,17,17,17
+shopkit/inventory.py:3,shopkit/inventory.py::Inventory.restock,CRP,optimal (r=1),1.0,0.00051,1,10,17
+shopkit/inventory.py:3,shopkit/inventory.py::Inventory.restock,CRP,greedy,1.0,0.00051,1,10,17
+shopkit/inventory.py:3,shopkit/inventory.py::Inventory.restock,CRP,reverse-delete,1.0,0.00051,1,10,17
+shopkit/inventory.py:3,shopkit/inventory.py::Inventory.restock,CRP,random cover,0.4,0.2666789,1,10,17
+shopkit/inventory.py:3,shopkit/inventory.py::Inventory.restock,CRP,optimal (r=2),1.0,0.0010340000000000002,2,10,17
+shopkit/inventory.py:3,shopkit/inventory.py::Inventory.restock,CRP,optimal (r=3),1.0,0.001561,3,10,17
+shopkit/inventory.py:3,shopkit/inventory.py::Inventory.restock,CRP,safe (all covering),1.0,3.824716,17,10,17
+shopkit/inventory.py:4,shopkit/inventory.py::Inventory.restock,AOR,optimal (r=1),1.0,0.00051,1,15,17
+shopkit/inventory.py:4,shopkit/inventory.py::Inventory.restock,AOR,greedy,1.0,0.00051,1,15,17
+shopkit/inventory.py:4,shopkit/inventory.py::Inventory.restock,AOR,reverse-delete,1.0,0.00051,1,15,17
+shopkit/inventory.py:4,shopkit/inventory.py::Inventory.restock,AOR,random cover,0.85,0.2666789,1,15,17
+shopkit/inventory.py:4,shopkit/inventory.py::Inventory.restock,AOR,optimal (r=2),1.0,0.0010340000000000002,2,15,17
+shopkit/inventory.py:4,shopkit/inventory.py::Inventory.restock,AOR,optimal (r=3),1.0,0.001561,3,15,17
+shopkit/inventory.py:4,shopkit/inventory.py::Inventory.restock,AOR,safe (all covering),1.0,3.824716,17,15,17
+shopkit/inventory.py:6,shopkit/inventory.py::Inventory.available,CRP,optimal (r=1),0.0,0.00051,1,2,16
+shopkit/inventory.py:6,shopkit/inventory.py::Inventory.available,CRP,greedy,0.0,0.00051,1,2,16
+shopkit/inventory.py:6,shopkit/inventory.py::Inventory.available,CRP,reverse-delete,0.0,0.00051,1,2,16
+shopkit/inventory.py:6,shopkit/inventory.py::Inventory.available,CRP,random cover,0.05,0.18399415,1,2,16
+shopkit/inventory.py:6,shopkit/inventory.py::Inventory.available,CRP,optimal (r=2),0.0,0.0010340000000000002,2,2,16
+shopkit/inventory.py:6,shopkit/inventory.py::Inventory.available,CRP,optimal (r=3),0.0,0.001561,3,2,16
+shopkit/inventory.py:6,shopkit/inventory.py::Inventory.available,CRP,safe (all covering),1.0,3.823739,16,2,16
+shopkit/inventory.py:7,shopkit/inventory.py::Inventory.available,AOR,optimal (r=1),1.0,0.00051,1,2,16
+shopkit/inventory.py:7,shopkit/inventory.py::Inventory.available,AOR,greedy,1.0,0.00051,1,2,16
+shopkit/inventory.py:7,shopkit/inventory.py::Inventory.available,AOR,reverse-delete,1.0,0.00051,1,2,16
+shopkit/inventory.py:7,shopkit/inventory.py::Inventory.available,AOR,random cover,0.0,0.18399415,1,2,16
+shopkit/inventory.py:7,shopkit/inventory.py::Inventory.available,AOR,optimal (r=2),1.0,0.0010340000000000002,2,2,16
+shopkit/inventory.py:7,shopkit/inventory.py::Inventory.available,AOR,optimal (r=3),1.0,0.001561,3,2,16
+shopkit/inventory.py:7,shopkit/inventory.py::Inventory.available,AOR,safe (all covering),1.0,3.823739,16,2,16
+shopkit/inventory.py:8,shopkit/inventory.py::Inventory.available,RET,optimal (r=1),1.0,0.00051,1,16,16
+shopkit/inventory.py:8,shopkit/inventory.py::Inventory.available,RET,greedy,1.0,0.00051,1,16,16
+shopkit/inventory.py:8,shopkit/inventory.py::Inventory.available,RET,reverse-delete,1.0,0.00051,1,16,16
+shopkit/inventory.py:8,shopkit/inventory.py::Inventory.available,RET,random cover,1.0,0.18399415,1,16,16
+shopkit/inventory.py:8,shopkit/inventory.py::Inventory.available,RET,optimal (r=2),1.0,0.0010340000000000002,2,16,16
+shopkit/inventory.py:8,shopkit/inventory.py::Inventory.available,RET,optimal (r=3),1.0,0.001561,3,16,16
+shopkit/inventory.py:8,shopkit/inventory.py::Inventory.available,RET,safe (all covering),1.0,3.823739,16,16,16
+shopkit/inventory.py:10,shopkit/inventory.py::Inventory.reserve,NEG,optimal (r=1),1.0,0.00051,1,14,15
+shopkit/inventory.py:10,shopkit/inventory.py::Inventory.reserve,NEG,greedy,1.0,0.00051,1,14,15
+shopkit/inventory.py:10,shopkit/inventory.py::Inventory.reserve,NEG,reverse-delete,1.0,0.00051,1,14,15
+shopkit/inventory.py:10,shopkit/inventory.py::Inventory.reserve,NEG,random cover,0.95,0.328998,1,14,15
+shopkit/inventory.py:10,shopkit/inventory.py::Inventory.reserve,NEG,optimal (r=2),1.0,0.0010340000000000002,2,14,15
+shopkit/inventory.py:10,shopkit/inventory.py::Inventory.reserve,NEG,optimal (r=3),1.0,0.001561,3,14,15
+shopkit/inventory.py:10,shopkit/inventory.py::Inventory.reserve,NEG,safe (all covering),1.0,3.822372,15,14,15
+shopkit/inventory.py:11,shopkit/inventory.py::Inventory.reserve,CRP,optimal (r=1),0.0,0.00051,1,6,15
+shopkit/inventory.py:11,shopkit/inventory.py::Inventory.reserve,CRP,greedy,0.0,0.00051,1,6,15
+shopkit/inventory.py:11,shopkit/inventory.py::Inventory.reserve,CRP,reverse-delete,0.0,0.00051,1,6,15
+shopkit/inventory.py:11,shopkit/inventory.py::Inventory.reserve,CRP,random cover,0.3,0.328998,1,6,15
+shopkit/inventory.py:11,shopkit/inventory.py::Inventory.reserve,CRP,optimal (r=2),1.0,0.0010340000000000002,2,6,15
+shopkit/inventory.py:11,shopkit/inventory.py::Inventory.reserve,CRP,optimal (r=3),1.0,0.001561,3,6,15
+shopkit/inventory.py:11,shopkit/inventory.py::Inventory.reserve,CRP,safe (all covering),1.0,3.822372,15,6,15
+shopkit/inventory.py:12,shopkit/inventory.py::Inventory.reserve,AOR,optimal (r=1),1.0,0.00051,1,10,15
+shopkit/inventory.py:12,shopkit/inventory.py::Inventory.reserve,AOR,greedy,1.0,0.00051,1,10,15
+shopkit/inventory.py:12,shopkit/inventory.py::Inventory.reserve,AOR,reverse-delete,1.0,0.00051,1,10,15
+shopkit/inventory.py:12,shopkit/inventory.py::Inventory.reserve,AOR,random cover,0.55,0.328998,1,10,15
+shopkit/inventory.py:12,shopkit/inventory.py::Inventory.reserve,AOR,optimal (r=2),1.0,0.0010340000000000002,2,10,15
+shopkit/inventory.py:12,shopkit/inventory.py::Inventory.reserve,AOR,optimal (r=3),1.0,0.001561,3,10,15
+shopkit/inventory.py:12,shopkit/inventory.py::Inventory.reserve,AOR,safe (all covering),1.0,3.822372,15,10,15
+shopkit/inventory.py:14,shopkit/inventory.py::Inventory.release,CRP,optimal (r=1),1.0,0.00053,1,3,3
+shopkit/inventory.py:14,shopkit/inventory.py::Inventory.release,CRP,greedy,1.0,0.00053,1,3,3
+shopkit/inventory.py:14,shopkit/inventory.py::Inventory.release,CRP,reverse-delete,1.0,0.00053,1,3,3
+shopkit/inventory.py:14,shopkit/inventory.py::Inventory.release,CRP,random cover,1.0,0.12916285,1,3,3
+shopkit/inventory.py:14,shopkit/inventory.py::Inventory.release,CRP,optimal (r=2),1.0,0.152389,2,3,3
+shopkit/inventory.py:14,shopkit/inventory.py::Inventory.release,CRP,optimal (r=3),1.0,0.30425599999999997,3,3,3
+shopkit/inventory.py:14,shopkit/inventory.py::Inventory.release,CRP,safe (all covering),1.0,0.30425599999999997,3,3,3
+shopkit/inventory.py:15,shopkit/inventory.py::Inventory.release,AOR,optimal (r=1),1.0,0.00053,1,3,3
+shopkit/inventory.py:15,shopkit/inventory.py::Inventory.release,AOR,greedy,1.0,0.00053,1,3,3
+shopkit/inventory.py:15,shopkit/inventory.py::Inventory.release,AOR,reverse-delete,1.0,0.00053,1,3,3
+shopkit/inventory.py:15,shopkit/inventory.py::Inventory.release,AOR,random cover,1.0,0.12916285,1,3,3
+shopkit/inventory.py:15,shopkit/inventory.py::Inventory.release,AOR,optimal (r=2),1.0,0.152389,2,3,3
+shopkit/inventory.py:15,shopkit/inventory.py::Inventory.release,AOR,optimal (r=3),1.0,0.30425599999999997,3,3,3
+shopkit/inventory.py:15,shopkit/inventory.py::Inventory.release,AOR,safe (all covering),1.0,0.30425599999999997,3,3,3
+shopkit/inventory.py:17,shopkit/inventory.py::Inventory.commit,ROR,optimal (r=1),1.0,0.000524,1,8,9
+shopkit/inventory.py:17,shopkit/inventory.py::Inventory.commit,ROR,greedy,1.0,0.000524,1,8,9
+shopkit/inventory.py:17,shopkit/inventory.py::Inventory.commit,ROR,reverse-delete,1.0,0.000524,1,8,9
+shopkit/inventory.py:17,shopkit/inventory.py::Inventory.commit,ROR,random cover,0.85,0.39179645,1,8,9
+shopkit/inventory.py:17,shopkit/inventory.py::Inventory.commit,ROR,optimal (r=2),1.0,0.001051,2,8,9
+shopkit/inventory.py:17,shopkit/inventory.py::Inventory.commit,ROR,optimal (r=3),1.0,0.152758,3,8,9
+shopkit/inventory.py:17,shopkit/inventory.py::Inventory.commit,ROR,safe (all covering),1.0,3.515747,9,8,9
+shopkit/inventory.py:18,shopkit/inventory.py::Inventory.commit,NEG,optimal (r=1),1.0,0.000524,1,9,9
+shopkit/inventory.py:18,shopkit/inventory.py::Inventory.commit,NEG,greedy,1.0,0.000524,1,9,9
+shopkit/inventory.py:18,shopkit/inventory.py::Inventory.commit,NEG,reverse-delete,1.0,0.000524,1,9,9
+shopkit/inventory.py:18,shopkit/inventory.py::Inventory.commit,NEG,random cover,1.0,0.39179645,1,9,9
+shopkit/inventory.py:18,shopkit/inventory.py::Inventory.commit,NEG,optimal (r=2),1.0,0.001051,2,9,9
+shopkit/inventory.py:18,shopkit/inventory.py::Inventory.commit,NEG,optimal (r=3),1.0,0.152758,3,9,9
+shopkit/inventory.py:18,shopkit/inventory.py::Inventory.commit,NEG,safe (all covering),1.0,3.515747,9,9,9
+shopkit/inventory.py:19,shopkit/inventory.py::Inventory.commit,AOR,optimal (r=1),1.0,0.000524,1,4,9
+shopkit/inventory.py:19,shopkit/inventory.py::Inventory.commit,AOR,greedy,1.0,0.000524,1,4,9
+shopkit/inventory.py:19,shopkit/inventory.py::Inventory.commit,AOR,reverse-delete,1.0,0.000524,1,4,9
+shopkit/inventory.py:19,shopkit/inventory.py::Inventory.commit,AOR,random cover,0.4,0.39179645,1,4,9
+shopkit/inventory.py:19,shopkit/inventory.py::Inventory.commit,AOR,optimal (r=2),1.0,0.001051,2,4,9
+shopkit/inventory.py:19,shopkit/inventory.py::Inventory.commit,AOR,optimal (r=3),1.0,0.152758,3,4,9
+shopkit/inventory.py:19,shopkit/inventory.py::Inventory.commit,AOR,safe (all covering),1.0,3.515747,9,4,9
+shopkit/inventory.py:20,shopkit/inventory.py::Inventory.low_stock,ROR,optimal (r=1),0.0,0.00051,1,1,3
+shopkit/inventory.py:20,shopkit/inventory.py::Inventory.low_stock,ROR,greedy,0.0,0.00051,1,1,3
+shopkit/inventory.py:20,shopkit/inventory.py::Inventory.low_stock,ROR,reverse-delete,0.0,0.00051,1,1,3
+shopkit/inventory.py:20,shopkit/inventory.py::Inventory.low_stock,ROR,random cover,0.15,0.3191145,1,1,3
+shopkit/inventory.py:20,shopkit/inventory.py::Inventory.low_stock,ROR,optimal (r=2),0.0,0.403038,2,1,3
+shopkit/inventory.py:20,shopkit/inventory.py::Inventory.low_stock,ROR,optimal (r=3),1.0,1.45553,3,1,3
+shopkit/inventory.py:20,shopkit/inventory.py::Inventory.low_stock,ROR,safe (all covering),1.0,1.45553,3,1,3
+shopkit/inventory.py:21,shopkit/inventory.py::Inventory.low_stock,RET,optimal (r=1),1.0,0.00051,1,3,3
+shopkit/inventory.py:21,shopkit/inventory.py::Inventory.low_stock,RET,greedy,1.0,0.00051,1,3,3
+shopkit/inventory.py:21,shopkit/inventory.py::Inventory.low_stock,RET,reverse-delete,1.0,0.00051,1,3,3
+shopkit/inventory.py:21,shopkit/inventory.py::Inventory.low_stock,RET,random cover,1.0,0.3191145,1,3,3
+shopkit/inventory.py:21,shopkit/inventory.py::Inventory.low_stock,RET,optimal (r=2),1.0,0.403038,2,3,3
+shopkit/inventory.py:21,shopkit/inventory.py::Inventory.low_stock,RET,optimal (r=3),1.0,1.45553,3,3,3
+shopkit/inventory.py:21,shopkit/inventory.py::Inventory.low_stock,RET,safe (all covering),1.0,1.45553,3,3,3
+shopkit/money.py:0,shopkit/money.py::to_cents,CRP,optimal (r=1),0.0,0.000633,1,1,7
+shopkit/money.py:0,shopkit/money.py::to_cents,CRP,greedy,0.0,0.000633,1,1,7
+shopkit/money.py:0,shopkit/money.py::to_cents,CRP,reverse-delete,0.0,0.000633,1,1,7
+shopkit/money.py:0,shopkit/money.py::to_cents,CRP,random cover,0.05,0.18844555000000002,1,1,7
+shopkit/money.py:0,shopkit/money.py::to_cents,CRP,optimal (r=2),0.0,0.001268,2,1,7
+shopkit/money.py:0,shopkit/money.py::to_cents,CRP,optimal (r=3),0.0,0.001918,3,1,7
+shopkit/money.py:0,shopkit/money.py::to_cents,CRP,safe (all covering),1.0,0.755806,7,1,7
+shopkit/money.py:1,shopkit/money.py::to_cents,NEG,optimal (r=1),1.0,0.000633,1,5,7
+shopkit/money.py:1,shopkit/money.py::to_cents,NEG,greedy,1.0,0.000633,1,5,7
+shopkit/money.py:1,shopkit/money.py::to_cents,NEG,reverse-delete,1.0,0.000633,1,5,7
+shopkit/money.py:1,shopkit/money.py::to_cents,NEG,random cover,0.65,0.18844555000000002,1,5,7
+shopkit/money.py:1,shopkit/money.py::to_cents,NEG,optimal (r=2),1.0,0.001268,2,5,7
+shopkit/money.py:1,shopkit/money.py::to_cents,NEG,optimal (r=3),1.0,0.001918,3,5,7
+shopkit/money.py:1,shopkit/money.py::to_cents,NEG,safe (all covering),1.0,0.755806,7,5,7
+shopkit/money.py:2,shopkit/money.py::to_cents,ROR,optimal (r=1),1.0,0.000633,1,7,7
+shopkit/money.py:2,shopkit/money.py::to_cents,ROR,greedy,1.0,0.000633,1,7,7
+shopkit/money.py:2,shopkit/money.py::to_cents,ROR,reverse-delete,1.0,0.000633,1,7,7
+shopkit/money.py:2,shopkit/money.py::to_cents,ROR,random cover,1.0,0.18844555000000002,1,7,7
+shopkit/money.py:2,shopkit/money.py::to_cents,ROR,optimal (r=2),1.0,0.001268,2,7,7
+shopkit/money.py:2,shopkit/money.py::to_cents,ROR,optimal (r=3),1.0,0.001918,3,7,7
+shopkit/money.py:2,shopkit/money.py::to_cents,ROR,safe (all covering),1.0,0.755806,7,7,7
+shopkit/money.py:4,shopkit/money.py::to_cents,AOR,optimal (r=1),1.0,0.000633,1,6,7
+shopkit/money.py:4,shopkit/money.py::to_cents,AOR,greedy,1.0,0.000633,1,6,7
+shopkit/money.py:4,shopkit/money.py::to_cents,AOR,reverse-delete,1.0,0.000633,1,6,7
+shopkit/money.py:4,shopkit/money.py::to_cents,AOR,random cover,0.85,0.18844555000000002,1,6,7
+shopkit/money.py:4,shopkit/money.py::to_cents,AOR,optimal (r=2),1.0,0.001268,2,6,7
+shopkit/money.py:4,shopkit/money.py::to_cents,AOR,optimal (r=3),1.0,0.001918,3,6,7
+shopkit/money.py:4,shopkit/money.py::to_cents,AOR,safe (all covering),1.0,0.755806,7,6,7
+shopkit/money.py:5,shopkit/money.py::to_cents,CRP,optimal (r=1),1.0,0.000633,1,4,7
+shopkit/money.py:5,shopkit/money.py::to_cents,CRP,greedy,1.0,0.000633,1,4,7
+shopkit/money.py:5,shopkit/money.py::to_cents,CRP,reverse-delete,1.0,0.000633,1,4,7
+shopkit/money.py:5,shopkit/money.py::to_cents,CRP,random cover,0.45,0.18844555000000002,1,4,7
+shopkit/money.py:5,shopkit/money.py::to_cents,CRP,optimal (r=2),1.0,0.001268,2,4,7
+shopkit/money.py:5,shopkit/money.py::to_cents,CRP,optimal (r=3),1.0,0.001918,3,4,7
+shopkit/money.py:5,shopkit/money.py::to_cents,CRP,safe (all covering),1.0,0.755806,7,4,7
+shopkit/money.py:6,shopkit/money.py::to_cents,NEG,optimal (r=1),1.0,0.000633,1,7,7
+shopkit/money.py:6,shopkit/money.py::to_cents,NEG,greedy,1.0,0.000633,1,7,7
+shopkit/money.py:6,shopkit/money.py::to_cents,NEG,reverse-delete,1.0,0.000633,1,7,7
+shopkit/money.py:6,shopkit/money.py::to_cents,NEG,random cover,1.0,0.18844555000000002,1,7,7
+shopkit/money.py:6,shopkit/money.py::to_cents,NEG,optimal (r=2),1.0,0.001268,2,7,7
+shopkit/money.py:6,shopkit/money.py::to_cents,NEG,optimal (r=3),1.0,0.001918,3,7,7
+shopkit/money.py:6,shopkit/money.py::to_cents,NEG,safe (all covering),1.0,0.755806,7,7,7
+shopkit/money.py:7,shopkit/money.py::to_cents,LCR,optimal (r=1),1.0,0.000633,1,5,7
+shopkit/money.py:7,shopkit/money.py::to_cents,LCR,greedy,1.0,0.000633,1,5,7
+shopkit/money.py:7,shopkit/money.py::to_cents,LCR,reverse-delete,1.0,0.000633,1,5,7
+shopkit/money.py:7,shopkit/money.py::to_cents,LCR,random cover,0.65,0.18844555000000002,1,5,7
+shopkit/money.py:7,shopkit/money.py::to_cents,LCR,optimal (r=2),1.0,0.001268,2,5,7
+shopkit/money.py:7,shopkit/money.py::to_cents,LCR,optimal (r=3),1.0,0.001918,3,5,7
+shopkit/money.py:7,shopkit/money.py::to_cents,LCR,safe (all covering),1.0,0.755806,7,5,7
+shopkit/money.py:8,shopkit/money.py::to_cents,CRP,optimal (r=1),0.0,0.000633,1,4,7
+shopkit/money.py:8,shopkit/money.py::to_cents,CRP,greedy,0.0,0.000633,1,4,7
+shopkit/money.py:8,shopkit/money.py::to_cents,CRP,reverse-delete,0.0,0.000633,1,4,7
+shopkit/money.py:8,shopkit/money.py::to_cents,CRP,random cover,0.45,0.18844555000000002,1,4,7
+shopkit/money.py:8,shopkit/money.py::to_cents,CRP,optimal (r=2),1.0,0.001268,2,4,7
+shopkit/money.py:8,shopkit/money.py::to_cents,CRP,optimal (r=3),1.0,0.001918,3,4,7
+shopkit/money.py:8,shopkit/money.py::to_cents,CRP,safe (all covering),1.0,0.755806,7,4,7
+shopkit/money.py:9,shopkit/money.py::to_cents,AOR,optimal (r=1),1.0,0.000633,1,6,7
+shopkit/money.py:9,shopkit/money.py::to_cents,AOR,greedy,1.0,0.000633,1,6,7
+shopkit/money.py:9,shopkit/money.py::to_cents,AOR,reverse-delete,1.0,0.000633,1,6,7
+shopkit/money.py:9,shopkit/money.py::to_cents,AOR,random cover,0.75,0.18844555000000002,1,6,7
+shopkit/money.py:9,shopkit/money.py::to_cents,AOR,optimal (r=2),1.0,0.001268,2,6,7
+shopkit/money.py:9,shopkit/money.py::to_cents,AOR,optimal (r=3),1.0,0.001918,3,6,7
+shopkit/money.py:9,shopkit/money.py::to_cents,AOR,safe (all covering),1.0,0.755806,7,6,7
+shopkit/money.py:10,shopkit/money.py::to_cents,AOR,optimal (r=1),1.0,0.000633,1,4,7
+shopkit/money.py:10,shopkit/money.py::to_cents,AOR,greedy,1.0,0.000633,1,4,7
+shopkit/money.py:10,shopkit/money.py::to_cents,AOR,reverse-delete,1.0,0.000633,1,4,7
+shopkit/money.py:10,shopkit/money.py::to_cents,AOR,random cover,0.45,0.18844555000000002,1,4,7
+shopkit/money.py:10,shopkit/money.py::to_cents,AOR,optimal (r=2),1.0,0.001268,2,4,7
+shopkit/money.py:10,shopkit/money.py::to_cents,AOR,optimal (r=3),1.0,0.001918,3,4,7
+shopkit/money.py:10,shopkit/money.py::to_cents,AOR,safe (all covering),1.0,0.755806,7,4,7
+shopkit/money.py:11,shopkit/money.py::to_cents,RET,optimal (r=1),1.0,0.000633,1,7,7
+shopkit/money.py:11,shopkit/money.py::to_cents,RET,greedy,1.0,0.000633,1,7,7
+shopkit/money.py:11,shopkit/money.py::to_cents,RET,reverse-delete,1.0,0.000633,1,7,7
+shopkit/money.py:11,shopkit/money.py::to_cents,RET,random cover,1.0,0.18844555000000002,1,7,7
+shopkit/money.py:11,shopkit/money.py::to_cents,RET,optimal (r=2),1.0,0.001268,2,7,7
+shopkit/money.py:11,shopkit/money.py::to_cents,RET,optimal (r=3),1.0,0.001918,3,7,7
+shopkit/money.py:11,shopkit/money.py::to_cents,RET,safe (all covering),1.0,0.755806,7,7,7
+shopkit/money.py:14,shopkit/money.py::format_cents,CRP,optimal (r=1),1.0,0.000494,1,2,2
+shopkit/money.py:14,shopkit/money.py::format_cents,CRP,greedy,1.0,0.000494,1,2,2
+shopkit/money.py:14,shopkit/money.py::format_cents,CRP,reverse-delete,1.0,0.000494,1,2,2
+shopkit/money.py:14,shopkit/money.py::format_cents,CRP,random cover,1.0,0.41369525,1,2,2
+shopkit/money.py:14,shopkit/money.py::format_cents,CRP,optimal (r=2),1.0,0.752263,2,2,2
+shopkit/money.py:14,shopkit/money.py::format_cents,CRP,optimal (r=3),1.0,0.752263,2,2,2
+shopkit/money.py:14,shopkit/money.py::format_cents,CRP,safe (all covering),1.0,0.752263,2,2,2
+shopkit/money.py:15,shopkit/money.py::format_cents,RET,optimal (r=1),1.0,0.000494,1,2,2
+shopkit/money.py:15,shopkit/money.py::format_cents,RET,greedy,1.0,0.000494,1,2,2
+shopkit/money.py:15,shopkit/money.py::format_cents,RET,reverse-delete,1.0,0.000494,1,2,2
+shopkit/money.py:15,shopkit/money.py::format_cents,RET,random cover,1.0,0.41369525,1,2,2
+shopkit/money.py:15,shopkit/money.py::format_cents,RET,optimal (r=2),1.0,0.752263,2,2,2
+shopkit/money.py:15,shopkit/money.py::format_cents,RET,optimal (r=3),1.0,0.752263,2,2,2
+shopkit/money.py:15,shopkit/money.py::format_cents,RET,safe (all covering),1.0,0.752263,2,2,2
+shopkit/money.py:16,shopkit/money.py::round_half_even,CRP,optimal (r=1),0.0,0.000462,1,4,25
+shopkit/money.py:16,shopkit/money.py::round_half_even,CRP,greedy,0.0,0.000462,1,4,25
+shopkit/money.py:16,shopkit/money.py::round_half_even,CRP,reverse-delete,0.0,0.000462,1,4,25
+shopkit/money.py:16,shopkit/money.py::round_half_even,CRP,random cover,0.15,0.088473,1,4,25
+shopkit/money.py:16,shopkit/money.py::round_half_even,CRP,optimal (r=2),0.0,0.000929,2,4,25
+shopkit/money.py:16,shopkit/money.py::round_half_even,CRP,optimal (r=3),0.0,0.001399,3,4,25
+shopkit/money.py:16,shopkit/money.py::round_half_even,CRP,safe (all covering),1.0,3.526004,25,4,25
+shopkit/money.py:17,shopkit/money.py::round_half_even,AOR,optimal (r=1),0.0,0.000462,1,3,25
+shopkit/money.py:17,shopkit/money.py::round_half_even,AOR,greedy,0.0,0.000462,1,3,25
+shopkit/money.py:17,shopkit/money.py::round_half_even,AOR,reverse-delete,0.0,0.000462,1,3,25
+shopkit/money.py:17,shopkit/money.py::round_half_even,AOR,random cover,0.1,0.088473,1,3,25
+shopkit/money.py:17,shopkit/money.py::round_half_even,AOR,optimal (r=2),0.0,0.000929,2,3,25
+shopkit/money.py:17,shopkit/money.py::round_half_even,AOR,optimal (r=3),0.0,0.001399,3,3,25
+shopkit/money.py:17,shopkit/money.py::round_half_even,AOR,safe (all covering),1.0,3.526004,25,3,25
+shopkit/money.py:18,shopkit/money.py::round_half_even,ROR,optimal (r=1),0.0,0.000462,1,2,25
+shopkit/money.py:18,shopkit/money.py::round_half_even,ROR,greedy,0.0,0.000462,1,2,25
+shopkit/money.py:18,shopkit/money.py::round_half_even,ROR,reverse-delete,0.0,0.000462,1,2,25
+shopkit/money.py:18,shopkit/money.py::round_half_even,ROR,random cover,0.05,0.088473,1,2,25
+shopkit/money.py:18,shopkit/money.py::round_half_even,ROR,optimal (r=2),0.0,0.000929,2,2,25
+shopkit/money.py:18,shopkit/money.py::round_half_even,ROR,optimal (r=3),0.0,0.001399,3,2,25
+shopkit/money.py:18,shopkit/money.py::round_half_even,ROR,safe (all covering),1.0,3.526004,25,2,25
+shopkit/money.py:19,shopkit/money.py::round_half_even,ROR,optimal (r=1),0.0,0.000462,1,6,25
+shopkit/money.py:19,shopkit/money.py::round_half_even,ROR,greedy,0.0,0.000462,1,6,25
+shopkit/money.py:19,shopkit/money.py::round_half_even,ROR,reverse-delete,0.0,0.000462,1,6,25
+shopkit/money.py:19,shopkit/money.py::round_half_even,ROR,random cover,0.3,0.088473,1,6,25
+shopkit/money.py:19,shopkit/money.py::round_half_even,ROR,optimal (r=2),0.0,0.000929,2,6,25
+shopkit/money.py:19,shopkit/money.py::round_half_even,ROR,optimal (r=3),0.0,0.001399,3,6,25
+shopkit/money.py:19,shopkit/money.py::round_half_even,ROR,safe (all covering),1.0,3.526004,25,6,25
+shopkit/money.py:20,shopkit/money.py::round_half_even,CRP,optimal (r=1),0.0,0.000462,1,3,25
+shopkit/money.py:20,shopkit/money.py::round_half_even,CRP,greedy,0.0,0.000462,1,3,25
+shopkit/money.py:20,shopkit/money.py::round_half_even,CRP,reverse-delete,0.0,0.000462,1,3,25
+shopkit/money.py:20,shopkit/money.py::round_half_even,CRP,random cover,0.25,0.088473,1,3,25
+shopkit/money.py:20,shopkit/money.py::round_half_even,CRP,optimal (r=2),0.0,0.000929,2,3,25
+shopkit/money.py:20,shopkit/money.py::round_half_even,CRP,optimal (r=3),0.0,0.001399,3,3,25
+shopkit/money.py:20,shopkit/money.py::round_half_even,CRP,safe (all covering),1.0,3.526004,25,3,25
+shopkit/money.py:21,shopkit/money.py::round_half_even,AOR,optimal (r=1),0.0,0.000462,1,3,25
+shopkit/money.py:21,shopkit/money.py::round_half_even,AOR,greedy,0.0,0.000462,1,3,25
+shopkit/money.py:21,shopkit/money.py::round_half_even,AOR,reverse-delete,0.0,0.000462,1,3,25
+shopkit/money.py:21,shopkit/money.py::round_half_even,AOR,random cover,0.1,0.088473,1,3,25
+shopkit/money.py:21,shopkit/money.py::round_half_even,AOR,optimal (r=2),0.0,0.000929,2,3,25
+shopkit/money.py:21,shopkit/money.py::round_half_even,AOR,optimal (r=3),0.0,0.001399,3,3,25
+shopkit/money.py:21,shopkit/money.py::round_half_even,AOR,safe (all covering),1.0,3.526004,25,3,25
+shopkit/money.py:22,shopkit/money.py::round_half_even,CRP,optimal (r=1),0.0,0.000462,1,3,25
+shopkit/money.py:22,shopkit/money.py::round_half_even,CRP,greedy,0.0,0.000462,1,3,25
+shopkit/money.py:22,shopkit/money.py::round_half_even,CRP,reverse-delete,0.0,0.000462,1,3,25
+shopkit/money.py:22,shopkit/money.py::round_half_even,CRP,random cover,0.25,0.088473,1,3,25
+shopkit/money.py:22,shopkit/money.py::round_half_even,CRP,optimal (r=2),0.0,0.000929,2,3,25
+shopkit/money.py:22,shopkit/money.py::round_half_even,CRP,optimal (r=3),0.0,0.001399,3,3,25
+shopkit/money.py:22,shopkit/money.py::round_half_even,CRP,safe (all covering),1.0,3.526004,25,3,25
+shopkit/money.py:23,shopkit/money.py::round_half_even,ROR,optimal (r=1),0.0,0.000462,1,5,25
+shopkit/money.py:23,shopkit/money.py::round_half_even,ROR,greedy,0.0,0.000462,1,5,25
+shopkit/money.py:23,shopkit/money.py::round_half_even,ROR,reverse-delete,0.0,0.000462,1,5,25
+shopkit/money.py:23,shopkit/money.py::round_half_even,ROR,random cover,0.3,0.088473,1,5,25
+shopkit/money.py:23,shopkit/money.py::round_half_even,ROR,optimal (r=2),0.0,0.000929,2,5,25
+shopkit/money.py:23,shopkit/money.py::round_half_even,ROR,optimal (r=3),0.0,0.001399,3,5,25
+shopkit/money.py:23,shopkit/money.py::round_half_even,ROR,safe (all covering),1.0,3.526004,25,5,25
+shopkit/money.py:24,shopkit/money.py::round_half_even,LCR,optimal (r=1),0.0,0.000462,1,5,25
+shopkit/money.py:24,shopkit/money.py::round_half_even,LCR,greedy,0.0,0.000462,1,5,25
+shopkit/money.py:24,shopkit/money.py::round_half_even,LCR,reverse-delete,0.0,0.000462,1,5,25
+shopkit/money.py:24,shopkit/money.py::round_half_even,LCR,random cover,0.1,0.088473,1,5,25
+shopkit/money.py:24,shopkit/money.py::round_half_even,LCR,optimal (r=2),0.0,0.000929,2,5,25
+shopkit/money.py:24,shopkit/money.py::round_half_even,LCR,optimal (r=3),0.0,0.001399,3,5,25
+shopkit/money.py:24,shopkit/money.py::round_half_even,LCR,safe (all covering),1.0,3.526004,25,5,25
+shopkit/money.py:25,shopkit/money.py::round_half_even,LCR,optimal (r=1),0.0,0.000462,1,5,25
+shopkit/money.py:25,shopkit/money.py::round_half_even,LCR,greedy,0.0,0.000462,1,5,25
+shopkit/money.py:25,shopkit/money.py::round_half_even,LCR,reverse-delete,0.0,0.000462,1,5,25
+shopkit/money.py:25,shopkit/money.py::round_half_even,LCR,random cover,0.3,0.088473,1,5,25
+shopkit/money.py:25,shopkit/money.py::round_half_even,LCR,optimal (r=2),0.0,0.000929,2,5,25
+shopkit/money.py:25,shopkit/money.py::round_half_even,LCR,optimal (r=3),0.0,0.001399,3,5,25
+shopkit/money.py:25,shopkit/money.py::round_half_even,LCR,safe (all covering),1.0,3.526004,25,5,25
+shopkit/money.py:26,shopkit/money.py::round_half_even,CRP,optimal (r=1),0.0,0.000462,1,5,25
+shopkit/money.py:26,shopkit/money.py::round_half_even,CRP,greedy,0.0,0.000462,1,5,25
+shopkit/money.py:26,shopkit/money.py::round_half_even,CRP,reverse-delete,0.0,0.000462,1,5,25
+shopkit/money.py:26,shopkit/money.py::round_half_even,CRP,random cover,0.3,0.088473,1,5,25
+shopkit/money.py:26,shopkit/money.py::round_half_even,CRP,optimal (r=2),0.0,0.000929,2,5,25
+shopkit/money.py:26,shopkit/money.py::round_half_even,CRP,optimal (r=3),0.0,0.001399,3,5,25
+shopkit/money.py:26,shopkit/money.py::round_half_even,CRP,safe (all covering),1.0,3.526004,25,5,25
+shopkit/money.py:27,shopkit/money.py::round_half_even,NEG,optimal (r=1),1.0,0.000462,1,17,25
+shopkit/money.py:27,shopkit/money.py::round_half_even,NEG,greedy,1.0,0.000462,1,17,25
+shopkit/money.py:27,shopkit/money.py::round_half_even,NEG,reverse-delete,1.0,0.000462,1,17,25
+shopkit/money.py:27,shopkit/money.py::round_half_even,NEG,random cover,0.65,0.088473,1,17,25
+shopkit/money.py:27,shopkit/money.py::round_half_even,NEG,optimal (r=2),1.0,0.000929,2,17,25
+shopkit/money.py:27,shopkit/money.py::round_half_even,NEG,optimal (r=3),1.0,0.001399,3,17,25
+shopkit/money.py:27,shopkit/money.py::round_half_even,NEG,safe (all covering),1.0,3.526004,25,17,25
+shopkit/money.py:28,shopkit/money.py::round_half_even,RET,optimal (r=1),1.0,0.000462,1,25,25
+shopkit/money.py:28,shopkit/money.py::round_half_even,RET,greedy,1.0,0.000462,1,25,25
+shopkit/money.py:28,shopkit/money.py::round_half_even,RET,reverse-delete,1.0,0.000462,1,25,25
+shopkit/money.py:28,shopkit/money.py::round_half_even,RET,random cover,1.0,0.088473,1,25,25
+shopkit/money.py:28,shopkit/money.py::round_half_even,RET,optimal (r=2),1.0,0.000929,2,25,25
+shopkit/money.py:28,shopkit/money.py::round_half_even,RET,optimal (r=3),1.0,0.001399,3,25,25
+shopkit/money.py:28,shopkit/money.py::round_half_even,RET,safe (all covering),1.0,3.526004,25,25,25
+shopkit/money.py:29,shopkit/money.py::percent_of,AOR,optimal (r=1),1.0,0.000462,1,11,19
+shopkit/money.py:29,shopkit/money.py::percent_of,AOR,greedy,1.0,0.000462,1,11,19
+shopkit/money.py:29,shopkit/money.py::percent_of,AOR,reverse-delete,1.0,0.000462,1,11,19
+shopkit/money.py:29,shopkit/money.py::percent_of,AOR,random cover,0.6,0.2513136,1,11,19
+shopkit/money.py:29,shopkit/money.py::percent_of,AOR,optimal (r=2),1.0,0.000929,2,11,19
+shopkit/money.py:29,shopkit/money.py::percent_of,AOR,optimal (r=3),1.0,0.001399,3,11,19
+shopkit/money.py:29,shopkit/money.py::percent_of,AOR,safe (all covering),1.0,3.52168,19,11,19
+shopkit/money.py:30,shopkit/money.py::percent_of,CRP,optimal (r=1),0.0,0.000462,1,1,19
+shopkit/money.py:30,shopkit/money.py::percent_of,CRP,greedy,0.0,0.000462,1,1,19
+shopkit/money.py:30,shopkit/money.py::percent_of,CRP,reverse-delete,0.0,0.000462,1,1,19
+shopkit/money.py:30,shopkit/money.py::percent_of,CRP,random cover,0.0,0.2513136,1,1,19
+shopkit/money.py:30,shopkit/money.py::percent_of,CRP,optimal (r=2),0.0,0.000929,2,1,19
+shopkit/money.py:30,shopkit/money.py::percent_of,CRP,optimal (r=3),0.0,0.001399,3,1,19
+shopkit/money.py:30,shopkit/money.py::percent_of,CRP,safe (all covering),1.0,3.52168,19,1,19
+shopkit/money.py:31,shopkit/money.py::percent_of,RET,optimal (r=1),1.0,0.000462,1,19,19
+shopkit/money.py:31,shopkit/money.py::percent_of,RET,greedy,1.0,0.000462,1,19,19
+shopkit/money.py:31,shopkit/money.py::percent_of,RET,reverse-delete,1.0,0.000462,1,19,19
+shopkit/money.py:31,shopkit/money.py::percent_of,RET,random cover,1.0,0.2513136,1,19,19
+shopkit/money.py:31,shopkit/money.py::percent_of,RET,optimal (r=2),1.0,0.000929,2,19,19
+shopkit/money.py:31,shopkit/money.py::percent_of,RET,optimal (r=3),1.0,0.001399,3,19,19
+shopkit/money.py:31,shopkit/money.py::percent_of,RET,safe (all covering),1.0,3.52168,19,19,19
+shopkit/money.py:33,shopkit/money.py::allocate,ROR,optimal (r=1),0.0,0.000436,1,1,5
+shopkit/money.py:33,shopkit/money.py::allocate,ROR,greedy,0.0,0.000436,1,1,5
+shopkit/money.py:33,shopkit/money.py::allocate,ROR,reverse-delete,0.0,0.000436,1,1,5
+shopkit/money.py:33,shopkit/money.py::allocate,ROR,random cover,0.2,0.21121075,1,1,5
+shopkit/money.py:33,shopkit/money.py::allocate,ROR,optimal (r=2),0.0,0.000912,2,1,5
+shopkit/money.py:33,shopkit/money.py::allocate,ROR,optimal (r=3),1.0,0.0013930000000000001,3,1,5
+shopkit/money.py:33,shopkit/money.py::allocate,ROR,safe (all covering),1.0,1.005648,5,1,5
+shopkit/money.py:34,shopkit/money.py::allocate,NEG,optimal (r=1),1.0,0.000436,1,5,5
+shopkit/money.py:34,shopkit/money.py::allocate,NEG,greedy,1.0,0.000436,1,5,5
+shopkit/money.py:34,shopkit/money.py::allocate,NEG,reverse-delete,1.0,0.000436,1,5,5
+shopkit/money.py:34,shopkit/money.py::allocate,NEG,random cover,1.0,0.21121075,1,5,5
+shopkit/money.py:34,shopkit/money.py::allocate,NEG,optimal (r=2),1.0,0.000912,2,5,5
+shopkit/money.py:34,shopkit/money.py::allocate,NEG,optimal (r=3),1.0,0.0013930000000000001,3,5,5
+shopkit/money.py:34,shopkit/money.py::allocate,NEG,safe (all covering),1.0,1.005648,5,5,5
+shopkit/money.py:35,shopkit/money.py::allocate,AOR,optimal (r=1),1.0,0.000436,1,2,5
+shopkit/money.py:35,shopkit/money.py::allocate,AOR,greedy,1.0,0.000436,1,2,5
+shopkit/money.py:35,shopkit/money.py::allocate,AOR,reverse-delete,1.0,0.000436,1,2,5
+shopkit/money.py:35,shopkit/money.py::allocate,AOR,random cover,0.45,0.21121075,1,2,5
+shopkit/money.py:35,shopkit/money.py::allocate,AOR,optimal (r=2),1.0,0.000912,2,2,5
+shopkit/money.py:35,shopkit/money.py::allocate,AOR,optimal (r=3),1.0,0.0013930000000000001,3,2,5
+shopkit/money.py:35,shopkit/money.py::allocate,AOR,safe (all covering),1.0,1.005648,5,2,5
+shopkit/money.py:36,shopkit/money.py::allocate,AOR,optimal (r=1),1.0,0.000436,1,4,5
+shopkit/money.py:36,shopkit/money.py::allocate,AOR,greedy,1.0,0.000436,1,4,5
+shopkit/money.py:36,shopkit/money.py::allocate,AOR,reverse-delete,1.0,0.000436,1,4,5
+shopkit/money.py:36,shopkit/money.py::allocate,AOR,random cover,0.8,0.21121075,1,4,5
+shopkit/money.py:36,shopkit/money.py::allocate,AOR,optimal (r=2),1.0,0.000912,2,4,5
+shopkit/money.py:36,shopkit/money.py::allocate,AOR,optimal (r=3),1.0,0.0013930000000000001,3,4,5
+shopkit/money.py:36,shopkit/money.py::allocate,AOR,safe (all covering),1.0,1.005648,5,4,5
+shopkit/money.py:37,shopkit/money.py::allocate,AOR,optimal (r=1),1.0,0.000436,1,4,5
+shopkit/money.py:37,shopkit/money.py::allocate,AOR,greedy,1.0,0.000436,1,4,5
+shopkit/money.py:37,shopkit/money.py::allocate,AOR,reverse-delete,1.0,0.000436,1,4,5
+shopkit/money.py:37,shopkit/money.py::allocate,AOR,random cover,0.8,0.21121075,1,4,5
+shopkit/money.py:37,shopkit/money.py::allocate,AOR,optimal (r=2),1.0,0.000912,2,4,5
+shopkit/money.py:37,shopkit/money.py::allocate,AOR,optimal (r=3),1.0,0.0013930000000000001,3,4,5
+shopkit/money.py:37,shopkit/money.py::allocate,AOR,safe (all covering),1.0,1.005648,5,4,5
+shopkit/money.py:39,shopkit/money.py::allocate,CRP,optimal (r=1),0.0,0.000436,1,2,5
+shopkit/money.py:39,shopkit/money.py::allocate,CRP,greedy,0.0,0.000436,1,2,5
+shopkit/money.py:39,shopkit/money.py::allocate,CRP,reverse-delete,0.0,0.000436,1,2,5
+shopkit/money.py:39,shopkit/money.py::allocate,CRP,random cover,0.35,0.21121075,1,2,5
+shopkit/money.py:39,shopkit/money.py::allocate,CRP,optimal (r=2),1.0,0.000912,2,2,5
+shopkit/money.py:39,shopkit/money.py::allocate,CRP,optimal (r=3),1.0,0.0013930000000000001,3,2,5
+shopkit/money.py:39,shopkit/money.py::allocate,CRP,safe (all covering),1.0,1.005648,5,2,5
+shopkit/money.py:40,shopkit/money.py::allocate,RET,optimal (r=1),1.0,0.000436,1,4,5
+shopkit/money.py:40,shopkit/money.py::allocate,RET,greedy,1.0,0.000436,1,4,5
+shopkit/money.py:40,shopkit/money.py::allocate,RET,reverse-delete,1.0,0.000436,1,4,5
+shopkit/money.py:40,shopkit/money.py::allocate,RET,random cover,0.8,0.21121075,1,4,5
+shopkit/money.py:40,shopkit/money.py::allocate,RET,optimal (r=2),1.0,0.000912,2,4,5
+shopkit/money.py:40,shopkit/money.py::allocate,RET,optimal (r=3),1.0,0.0013930000000000001,3,4,5
+shopkit/money.py:40,shopkit/money.py::allocate,RET,safe (all covering),1.0,1.005648,5,4,5
+shopkit/orders.py:0,shopkit/orders.py::Cart.add,CRP,optimal (r=1),1.0,0.000588,1,4,15
+shopkit/orders.py:0,shopkit/orders.py::Cart.add,CRP,greedy,1.0,0.000588,1,4,15
+shopkit/orders.py:0,shopkit/orders.py::Cart.add,CRP,reverse-delete,1.0,0.000588,1,4,15
+shopkit/orders.py:0,shopkit/orders.py::Cart.add,CRP,random cover,0.3,0.35673545,1,4,15
+shopkit/orders.py:0,shopkit/orders.py::Cart.add,CRP,optimal (r=2),1.0,0.001183,2,4,15
+shopkit/orders.py:0,shopkit/orders.py::Cart.add,CRP,optimal (r=3),1.0,0.001792,3,4,15
+shopkit/orders.py:0,shopkit/orders.py::Cart.add,CRP,safe (all covering),1.0,3.823419,15,4,15
+shopkit/orders.py:1,shopkit/orders.py::Cart.add,ROR,optimal (r=1),0.0,0.000588,1,1,15
+shopkit/orders.py:1,shopkit/orders.py::Cart.add,ROR,greedy,0.0,0.000588,1,1,15
+shopkit/orders.py:1,shopkit/orders.py::Cart.add,ROR,reverse-delete,0.0,0.000588,1,1,15
+shopkit/orders.py:1,shopkit/orders.py::Cart.add,ROR,random cover,0.05,0.35673545,1,1,15
+shopkit/orders.py:1,shopkit/orders.py::Cart.add,ROR,optimal (r=2),0.0,0.001183,2,1,15
+shopkit/orders.py:1,shopkit/orders.py::Cart.add,ROR,optimal (r=3),0.0,0.001792,3,1,15
+shopkit/orders.py:1,shopkit/orders.py::Cart.add,ROR,safe (all covering),1.0,3.823419,15,1,15
+shopkit/orders.py:2,shopkit/orders.py::Cart.add,NEG,optimal (r=1),1.0,0.000588,1,15,15
+shopkit/orders.py:2,shopkit/orders.py::Cart.add,NEG,greedy,1.0,0.000588,1,15,15
+shopkit/orders.py:2,shopkit/orders.py::Cart.add,NEG,reverse-delete,1.0,0.000588,1,15,15
+shopkit/orders.py:2,shopkit/orders.py::Cart.add,NEG,random cover,1.0,0.35673545,1,15,15
+shopkit/orders.py:2,shopkit/orders.py::Cart.add,NEG,optimal (r=2),1.0,0.001183,2,15,15
+shopkit/orders.py:2,shopkit/orders.py::Cart.add,NEG,optimal (r=3),1.0,0.001792,3,15,15
+shopkit/orders.py:2,shopkit/orders.py::Cart.add,NEG,safe (all covering),1.0,3.823419,15,15,15
+shopkit/orders.py:3,shopkit/orders.py::Cart.add,ROR,optimal (r=1),0.0,0.000588,1,1,15
+shopkit/orders.py:3,shopkit/orders.py::Cart.add,ROR,greedy,0.0,0.000588,1,1,15
+shopkit/orders.py:3,shopkit/orders.py::Cart.add,ROR,reverse-delete,0.0,0.000588,1,1,15
+shopkit/orders.py:3,shopkit/orders.py::Cart.add,ROR,random cover,0.1,0.35673545,1,1,15
+shopkit/orders.py:3,shopkit/orders.py::Cart.add,ROR,optimal (r=2),0.0,0.001183,2,1,15
+shopkit/orders.py:3,shopkit/orders.py::Cart.add,ROR,optimal (r=3),0.0,0.001792,3,1,15
+shopkit/orders.py:3,shopkit/orders.py::Cart.add,ROR,safe (all covering),1.0,3.823419,15,1,15
+shopkit/orders.py:4,shopkit/orders.py::Cart.add,NEG,optimal (r=1),0.0,0.000588,1,1,15
+shopkit/orders.py:4,shopkit/orders.py::Cart.add,NEG,greedy,0.0,0.000588,1,1,15
+shopkit/orders.py:4,shopkit/orders.py::Cart.add,NEG,reverse-delete,0.0,0.000588,1,1,15
+shopkit/orders.py:4,shopkit/orders.py::Cart.add,NEG,random cover,0.1,0.35673545,1,1,15
+shopkit/orders.py:4,shopkit/orders.py::Cart.add,NEG,optimal (r=2),0.0,0.001183,2,1,15
+shopkit/orders.py:4,shopkit/orders.py::Cart.add,NEG,optimal (r=3),0.0,0.001792,3,1,15
+shopkit/orders.py:4,shopkit/orders.py::Cart.add,NEG,safe (all covering),1.0,3.823419,15,1,15
+shopkit/orders.py:5,shopkit/orders.py::Cart.remove,ROR,optimal (r=1),1.0,0.000588,1,1,1
+shopkit/orders.py:5,shopkit/orders.py::Cart.remove,ROR,greedy,1.0,0.000588,1,1,1
+shopkit/orders.py:5,shopkit/orders.py::Cart.remove,ROR,reverse-delete,1.0,0.000588,1,1,1
+shopkit/orders.py:5,shopkit/orders.py::Cart.remove,ROR,random cover,1.0,0.000588,1,1,1
+shopkit/orders.py:5,shopkit/orders.py::Cart.remove,ROR,optimal (r=2),1.0,0.000588,1,1,1
+shopkit/orders.py:5,shopkit/orders.py::Cart.remove,ROR,optimal (r=3),1.0,0.000588,1,1,1
+shopkit/orders.py:5,shopkit/orders.py::Cart.remove,ROR,safe (all covering),1.0,0.000588,1,1,1
+shopkit/orders.py:6,shopkit/orders.py::Cart.count,RET,optimal (r=1),1.0,0.000588,1,3,3
+shopkit/orders.py:6,shopkit/orders.py::Cart.count,RET,greedy,1.0,0.000588,1,3,3
+shopkit/orders.py:6,shopkit/orders.py::Cart.count,RET,reverse-delete,1.0,0.000588,1,3,3
+shopkit/orders.py:6,shopkit/orders.py::Cart.count,RET,random cover,1.0,0.1211908,1,3,3
+shopkit/orders.py:6,shopkit/orders.py::Cart.count,RET,optimal (r=2),1.0,0.00211,2,3,3
+shopkit/orders.py:6,shopkit/orders.py::Cart.count,RET,optimal (r=3),1.0,0.804226,3,3,3
+shopkit/orders.py:6,shopkit/orders.py::Cart.count,RET,safe (all covering),1.0,0.804226,3,3,3
+shopkit/orders.py:8,shopkit/orders.py::Receipt.render,NEG,optimal (r=1),1.0,0.751769,1,1,1
+shopkit/orders.py:8,shopkit/orders.py::Receipt.render,NEG,greedy,1.0,0.751769,1,1,1
+shopkit/orders.py:8,shopkit/orders.py::Receipt.render,NEG,reverse-delete,1.0,0.751769,1,1,1
+shopkit/orders.py:8,shopkit/orders.py::Receipt.render,NEG,random cover,1.0,0.751769,1,1,1
+shopkit/orders.py:8,shopkit/orders.py::Receipt.render,NEG,optimal (r=2),1.0,0.751769,1,1,1
+shopkit/orders.py:8,shopkit/orders.py::Receipt.render,NEG,optimal (r=3),1.0,0.751769,1,1,1
+shopkit/orders.py:8,shopkit/orders.py::Receipt.render,NEG,safe (all covering),1.0,0.751769,1,1,1
+shopkit/orders.py:9,shopkit/orders.py::Receipt.render,RET,optimal (r=1),1.0,0.751769,1,1,1
+shopkit/orders.py:9,shopkit/orders.py::Receipt.render,RET,greedy,1.0,0.751769,1,1,1
+shopkit/orders.py:9,shopkit/orders.py::Receipt.render,RET,reverse-delete,1.0,0.751769,1,1,1
+shopkit/orders.py:9,shopkit/orders.py::Receipt.render,RET,random cover,1.0,0.751769,1,1,1
+shopkit/orders.py:9,shopkit/orders.py::Receipt.render,RET,optimal (r=2),1.0,0.751769,1,1,1
+shopkit/orders.py:9,shopkit/orders.py::Receipt.render,RET,optimal (r=3),1.0,0.751769,1,1,1
+shopkit/orders.py:9,shopkit/orders.py::Receipt.render,RET,safe (all covering),1.0,0.751769,1,1,1
+shopkit/orders.py:10,shopkit/orders.py::price_cart,CRP,optimal (r=1),1.0,0.000595,1,3,11
+shopkit/orders.py:10,shopkit/orders.py::price_cart,CRP,greedy,1.0,0.000595,1,3,11
+shopkit/orders.py:10,shopkit/orders.py::price_cart,CRP,reverse-delete,1.0,0.000595,1,3,11
+shopkit/orders.py:10,shopkit/orders.py::price_cart,CRP,random cover,0.15,0.47939180000000003,1,3,11
+shopkit/orders.py:10,shopkit/orders.py::price_cart,CRP,optimal (r=2),1.0,0.001204,2,3,11
+shopkit/orders.py:10,shopkit/orders.py::price_cart,CRP,optimal (r=3),1.0,0.002203,3,3,11
+shopkit/orders.py:10,shopkit/orders.py::price_cart,CRP,safe (all covering),1.0,3.668766,11,3,11
+shopkit/orders.py:11,shopkit/orders.py::price_cart,AOR,optimal (r=1),0.0,0.000595,1,5,11
+shopkit/orders.py:11,shopkit/orders.py::price_cart,AOR,greedy,0.0,0.000595,1,5,11
+shopkit/orders.py:11,shopkit/orders.py::price_cart,AOR,reverse-delete,0.0,0.000595,1,5,11
+shopkit/orders.py:11,shopkit/orders.py::price_cart,AOR,random cover,0.45,0.47939180000000003,1,5,11
+shopkit/orders.py:11,shopkit/orders.py::price_cart,AOR,optimal (r=2),1.0,0.001204,2,5,11
+shopkit/orders.py:11,shopkit/orders.py::price_cart,AOR,optimal (r=3),1.0,0.002203,3,5,11
+shopkit/orders.py:11,shopkit/orders.py::price_cart,AOR,safe (all covering),1.0,3.668766,11,5,11
+shopkit/orders.py:13,shopkit/orders.py::price_cart,NEG,optimal (r=1),0.0,0.000595,1,3,11
+shopkit/orders.py:13,shopkit/orders.py::price_cart,NEG,greedy,0.0,0.000595,1,3,11
+shopkit/orders.py:13,shopkit/orders.py::price_cart,NEG,reverse-delete,0.0,0.000595,1,3,11
+shopkit/orders.py:13,shopkit/orders.py::price_cart,NEG,random cover,0.15,0.47939180000000003,1,3,11
+shopkit/orders.py:13,shopkit/orders.py::price_cart,NEG,optimal (r=2),1.0,0.001204,2,3,11
+shopkit/orders.py:13,shopkit/orders.py::price_cart,NEG,optimal (r=3),1.0,0.002203,3,3,11
+shopkit/orders.py:13,shopkit/orders.py::price_cart,NEG,safe (all covering),1.0,3.668766,11,3,11
+shopkit/orders.py:15,shopkit/orders.py::price_cart,ROR,optimal (r=1),1.0,0.000595,1,10,11
+shopkit/orders.py:15,shopkit/orders.py::price_cart,ROR,greedy,1.0,0.000595,1,10,11
+shopkit/orders.py:15,shopkit/orders.py::price_cart,ROR,reverse-delete,1.0,0.000595,1,10,11
+shopkit/orders.py:15,shopkit/orders.py::price_cart,ROR,random cover,0.9,0.47939180000000003,1,10,11
+shopkit/orders.py:15,shopkit/orders.py::price_cart,ROR,optimal (r=2),1.0,0.001204,2,10,11
+shopkit/orders.py:15,shopkit/orders.py::price_cart,ROR,optimal (r=3),1.0,0.002203,3,10,11
+shopkit/orders.py:15,shopkit/orders.py::price_cart,ROR,safe (all covering),1.0,3.668766,11,10,11
+shopkit/orders.py:19,shopkit/orders.py::price_cart,NEG,optimal (r=1),1.0,0.000595,1,10,11
+shopkit/orders.py:19,shopkit/orders.py::price_cart,NEG,greedy,1.0,0.000595,1,10,11
+shopkit/orders.py:19,shopkit/orders.py::price_cart,NEG,reverse-delete,1.0,0.000595,1,10,11
+shopkit/orders.py:19,shopkit/orders.py::price_cart,NEG,random cover,0.9,0.47939180000000003,1,10,11
+shopkit/orders.py:19,shopkit/orders.py::price_cart,NEG,optimal (r=2),1.0,0.001204,2,10,11
+shopkit/orders.py:19,shopkit/orders.py::price_cart,NEG,optimal (r=3),1.0,0.002203,3,10,11
+shopkit/orders.py:19,shopkit/orders.py::price_cart,NEG,safe (all covering),1.0,3.668766,11,10,11
+shopkit/orders.py:20,shopkit/orders.py::price_cart,AOR,optimal (r=1),0.0,0.000595,1,1,11
+shopkit/orders.py:20,shopkit/orders.py::price_cart,AOR,greedy,0.0,0.000595,1,1,11
+shopkit/orders.py:20,shopkit/orders.py::price_cart,AOR,reverse-delete,0.0,0.000595,1,1,11
+shopkit/orders.py:20,shopkit/orders.py::price_cart,AOR,random cover,0.15,0.47939180000000003,1,1,11
+shopkit/orders.py:20,shopkit/orders.py::price_cart,AOR,optimal (r=2),0.0,0.001204,2,1,11
+shopkit/orders.py:20,shopkit/orders.py::price_cart,AOR,optimal (r=3),0.0,0.002203,3,1,11
+shopkit/orders.py:20,shopkit/orders.py::price_cart,AOR,safe (all covering),1.0,3.668766,11,1,11
+shopkit/orders.py:21,shopkit/orders.py::price_cart,AOR,optimal (r=1),0.0,0.000595,1,2,11
+shopkit/orders.py:21,shopkit/orders.py::price_cart,AOR,greedy,0.0,0.000595,1,2,11
+shopkit/orders.py:21,shopkit/orders.py::price_cart,AOR,reverse-delete,0.0,0.000595,1,2,11
+shopkit/orders.py:21,shopkit/orders.py::price_cart,AOR,random cover,0.1,0.47939180000000003,1,2,11
+shopkit/orders.py:21,shopkit/orders.py::price_cart,AOR,optimal (r=2),0.0,0.001204,2,2,11
+shopkit/orders.py:21,shopkit/orders.py::price_cart,AOR,optimal (r=3),1.0,0.002203,3,2,11
+shopkit/orders.py:21,shopkit/orders.py::price_cart,AOR,safe (all covering),1.0,3.668766,11,2,11
+shopkit/orders.py:22,shopkit/orders.py::price_cart,RET,optimal (r=1),1.0,0.000595,1,8,11
+shopkit/orders.py:22,shopkit/orders.py::price_cart,RET,greedy,1.0,0.000595,1,8,11
+shopkit/orders.py:22,shopkit/orders.py::price_cart,RET,reverse-delete,1.0,0.000595,1,8,11
+shopkit/orders.py:22,shopkit/orders.py::price_cart,RET,random cover,0.75,0.47939180000000003,1,8,11
+shopkit/orders.py:22,shopkit/orders.py::price_cart,RET,optimal (r=2),1.0,0.001204,2,8,11
+shopkit/orders.py:22,shopkit/orders.py::price_cart,RET,optimal (r=3),1.0,0.002203,3,8,11
+shopkit/orders.py:22,shopkit/orders.py::price_cart,RET,safe (all covering),1.0,3.668766,11,8,11
+shopkit/orders.py:23,shopkit/orders.py::checkout,RET,optimal (r=1),1.0,0.151707,1,5,9
+shopkit/orders.py:23,shopkit/orders.py::checkout,RET,greedy,1.0,0.151707,1,5,9
+shopkit/orders.py:23,shopkit/orders.py::checkout,RET,reverse-delete,1.0,0.151707,1,5,9
+shopkit/orders.py:23,shopkit/orders.py::checkout,RET,random cover,0.45,0.42712125,1,5,9
+shopkit/orders.py:23,shopkit/orders.py::checkout,RET,optimal (r=2),1.0,0.303566,2,5,9
+shopkit/orders.py:23,shopkit/orders.py::checkout,RET,optimal (r=3),1.0,0.455433,3,5,9
+shopkit/orders.py:23,shopkit/orders.py::checkout,RET,safe (all covering),1.0,3.818422,9,5,9
+shopkit/orders.py:24,shopkit/orders.py::split_payment,RET,optimal (r=1),1.0,0.202139,1,2,2
+shopkit/orders.py:24,shopkit/orders.py::split_payment,RET,greedy,1.0,0.202139,1,2,2
+shopkit/orders.py:24,shopkit/orders.py::split_payment,RET,reverse-delete,1.0,0.202139,1,2,2
+shopkit/orders.py:24,shopkit/orders.py::split_payment,RET,random cover,1.0,0.5321263500000001,1,2,2
+shopkit/orders.py:24,shopkit/orders.py::split_payment,RET,optimal (r=2),1.0,1.0042550000000001,2,2,2
+shopkit/orders.py:24,shopkit/orders.py::split_payment,RET,optimal (r=3),1.0,1.0042550000000001,2,2,2
+shopkit/orders.py:24,shopkit/orders.py::split_payment,RET,safe (all covering),1.0,1.0042550000000001,2,2,2
+shopkit/pricing.py:0,shopkit/pricing.py::tax_for,ROR,optimal (r=1),1.0,0.000453,1,13,13
+shopkit/pricing.py:0,shopkit/pricing.py::tax_for,ROR,greedy,1.0,0.000453,1,13,13
+shopkit/pricing.py:0,shopkit/pricing.py::tax_for,ROR,reverse-delete,1.0,0.000453,1,13,13
+shopkit/pricing.py:0,shopkit/pricing.py::tax_for,ROR,random cover,1.0,0.20867170000000002,1,13,13
+shopkit/pricing.py:0,shopkit/pricing.py::tax_for,ROR,optimal (r=2),1.0,0.000975,2,13,13
+shopkit/pricing.py:0,shopkit/pricing.py::tax_for,ROR,optimal (r=3),1.0,0.00157,3,13,13
+shopkit/pricing.py:0,shopkit/pricing.py::tax_for,ROR,safe (all covering),1.0,3.669741,13,13,13
+shopkit/pricing.py:1,shopkit/pricing.py::tax_for,NEG,optimal (r=1),1.0,0.000453,1,13,13
+shopkit/pricing.py:1,shopkit/pricing.py::tax_for,NEG,greedy,1.0,0.000453,1,13,13
+shopkit/pricing.py:1,shopkit/pricing.py::tax_for,NEG,reverse-delete,1.0,0.000453,1,13,13
+shopkit/pricing.py:1,shopkit/pricing.py::tax_for,NEG,random cover,1.0,0.20867170000000002,1,13,13
+shopkit/pricing.py:1,shopkit/pricing.py::tax_for,NEG,optimal (r=2),1.0,0.000975,2,13,13
+shopkit/pricing.py:1,shopkit/pricing.py::tax_for,NEG,optimal (r=3),1.0,0.00157,3,13,13
+shopkit/pricing.py:1,shopkit/pricing.py::tax_for,NEG,safe (all covering),1.0,3.669741,13,13,13
+shopkit/pricing.py:2,shopkit/pricing.py::tax_for,RET,optimal (r=1),0.0,0.000453,1,11,13
+shopkit/pricing.py:2,shopkit/pricing.py::tax_for,RET,greedy,0.0,0.000453,1,11,13
+shopkit/pricing.py:2,shopkit/pricing.py::tax_for,RET,reverse-delete,0.0,0.000453,1,11,13
+shopkit/pricing.py:2,shopkit/pricing.py::tax_for,RET,random cover,0.7,0.20867170000000002,1,11,13
+shopkit/pricing.py:2,shopkit/pricing.py::tax_for,RET,optimal (r=2),1.0,0.000975,2,11,13
+shopkit/pricing.py:2,shopkit/pricing.py::tax_for,RET,optimal (r=3),1.0,0.00157,3,11,13
+shopkit/pricing.py:2,shopkit/pricing.py::tax_for,RET,safe (all covering),1.0,3.669741,13,11,13
+shopkit/pricing.py:3,shopkit/pricing.py::bulk_discount,AOR,optimal (r=1),1.0,0.000595,1,4,16
+shopkit/pricing.py:3,shopkit/pricing.py::bulk_discount,AOR,greedy,1.0,0.000595,1,4,16
+shopkit/pricing.py:3,shopkit/pricing.py::bulk_discount,AOR,reverse-delete,1.0,0.000595,1,4,16
+shopkit/pricing.py:3,shopkit/pricing.py::bulk_discount,AOR,random cover,0.25,0.15631795,1,4,16
+shopkit/pricing.py:3,shopkit/pricing.py::bulk_discount,AOR,optimal (r=2),1.0,0.0011970000000000001,2,4,16
+shopkit/pricing.py:3,shopkit/pricing.py::bulk_discount,AOR,optimal (r=3),1.0,0.001804,3,4,16
+shopkit/pricing.py:3,shopkit/pricing.py::bulk_discount,AOR,safe (all covering),1.0,3.671871,16,4,16
+shopkit/pricing.py:4,shopkit/pricing.py::bulk_discount,CRP,optimal (r=1),0.0,0.000595,1,1,16
+shopkit/pricing.py:4,shopkit/pricing.py::bulk_discount,CRP,greedy,0.0,0.000595,1,1,16
+shopkit/pricing.py:4,shopkit/pricing.py::bulk_discount,CRP,reverse-delete,0.0,0.000595,1,1,16
+shopkit/pricing.py:4,shopkit/pricing.py::bulk_discount,CRP,random cover,0.0,0.15631795,1,1,16
+shopkit/pricing.py:4,shopkit/pricing.py::bulk_discount,CRP,optimal (r=2),0.0,0.0011970000000000001,2,1,16
+shopkit/pricing.py:4,shopkit/pricing.py::bulk_discount,CRP,optimal (r=3),1.0,0.001804,3,1,16
+shopkit/pricing.py:4,shopkit/pricing.py::bulk_discount,CRP,safe (all covering),1.0,3.671871,16,1,16
+shopkit/pricing.py:5,shopkit/pricing.py::bulk_discount,ROR,optimal (r=1),0.0,0.000595,1,1,16
+shopkit/pricing.py:5,shopkit/pricing.py::bulk_discount,ROR,greedy,0.0,0.000595,1,1,16
+shopkit/pricing.py:5,shopkit/pricing.py::bulk_discount,ROR,reverse-delete,0.0,0.000595,1,1,16
+shopkit/pricing.py:5,shopkit/pricing.py::bulk_discount,ROR,random cover,0.0,0.15631795,1,1,16
+shopkit/pricing.py:5,shopkit/pricing.py::bulk_discount,ROR,optimal (r=2),0.0,0.0011970000000000001,2,1,16
+shopkit/pricing.py:5,shopkit/pricing.py::bulk_discount,ROR,optimal (r=3),1.0,0.001804,3,1,16
+shopkit/pricing.py:5,shopkit/pricing.py::bulk_discount,ROR,safe (all covering),1.0,3.671871,16,1,16
+shopkit/pricing.py:7,shopkit/pricing.py::bulk_discount,RET,optimal (r=1),0.0,0.000595,1,2,16
+shopkit/pricing.py:7,shopkit/pricing.py::bulk_discount,RET,greedy,0.0,0.000595,1,2,16
+shopkit/pricing.py:7,shopkit/pricing.py::bulk_discount,RET,reverse-delete,0.0,0.000595,1,2,16
+shopkit/pricing.py:7,shopkit/pricing.py::bulk_discount,RET,random cover,0.05,0.15631795,1,2,16
+shopkit/pricing.py:7,shopkit/pricing.py::bulk_discount,RET,optimal (r=2),0.0,0.0011970000000000001,2,2,16
+shopkit/pricing.py:7,shopkit/pricing.py::bulk_discount,RET,optimal (r=3),1.0,0.001804,3,2,16
+shopkit/pricing.py:7,shopkit/pricing.py::bulk_discount,RET,safe (all covering),1.0,3.671871,16,2,16
+shopkit/pricing.py:8,shopkit/pricing.py::bulk_discount,NEG,optimal (r=1),1.0,0.000595,1,10,16
+shopkit/pricing.py:8,shopkit/pricing.py::bulk_discount,NEG,greedy,1.0,0.000595,1,10,16
+shopkit/pricing.py:8,shopkit/pricing.py::bulk_discount,NEG,reverse-delete,1.0,0.000595,1,10,16
+shopkit/pricing.py:8,shopkit/pricing.py::bulk_discount,NEG,random cover,0.6,0.15631795,1,10,16
+shopkit/pricing.py:8,shopkit/pricing.py::bulk_discount,NEG,optimal (r=2),1.0,0.0011970000000000001,2,10,16
+shopkit/pricing.py:8,shopkit/pricing.py::bulk_discount,NEG,optimal (r=3),1.0,0.001804,3,10,16
+shopkit/pricing.py:8,shopkit/pricing.py::bulk_discount,NEG,safe (all covering),1.0,3.671871,16,10,16
+shopkit/pricing.py:9,shopkit/pricing.py::bulk_discount,CRP,optimal (r=1),1.0,0.000595,1,2,16
+shopkit/pricing.py:9,shopkit/pricing.py::bulk_discount,CRP,greedy,1.0,0.000595,1,2,16
+shopkit/pricing.py:9,shopkit/pricing.py::bulk_discount,CRP,reverse-delete,1.0,0.000595,1,2,16
+shopkit/pricing.py:9,shopkit/pricing.py::bulk_discount,CRP,random cover,0.0,0.15631795,1,2,16
+shopkit/pricing.py:9,shopkit/pricing.py::bulk_discount,CRP,optimal (r=2),1.0,0.0011970000000000001,2,2,16
+shopkit/pricing.py:9,shopkit/pricing.py::bulk_discount,CRP,optimal (r=3),1.0,0.001804,3,2,16
+shopkit/pricing.py:9,shopkit/pricing.py::bulk_discount,CRP,safe (all covering),1.0,3.671871,16,2,16
+shopkit/pricing.py:10,shopkit/pricing.py::bulk_discount,ROR,optimal (r=1),1.0,0.000595,1,2,16
+shopkit/pricing.py:10,shopkit/pricing.py::bulk_discount,ROR,greedy,1.0,0.000595,1,2,16
+shopkit/pricing.py:10,shopkit/pricing.py::bulk_discount,ROR,reverse-delete,1.0,0.000595,1,2,16
+shopkit/pricing.py:10,shopkit/pricing.py::bulk_discount,ROR,random cover,0.0,0.15631795,1,2,16
+shopkit/pricing.py:10,shopkit/pricing.py::bulk_discount,ROR,optimal (r=2),1.0,0.0011970000000000001,2,2,16
+shopkit/pricing.py:10,shopkit/pricing.py::bulk_discount,ROR,optimal (r=3),1.0,0.001804,3,2,16
+shopkit/pricing.py:10,shopkit/pricing.py::bulk_discount,ROR,safe (all covering),1.0,3.671871,16,2,16
+shopkit/pricing.py:12,shopkit/pricing.py::bulk_discount,RET,optimal (r=1),1.0,0.000595,1,4,16
+shopkit/pricing.py:12,shopkit/pricing.py::bulk_discount,RET,greedy,1.0,0.000595,1,4,16
+shopkit/pricing.py:12,shopkit/pricing.py::bulk_discount,RET,reverse-delete,1.0,0.000595,1,4,16
+shopkit/pricing.py:12,shopkit/pricing.py::bulk_discount,RET,random cover,0.3,0.15631795,1,4,16
+shopkit/pricing.py:12,shopkit/pricing.py::bulk_discount,RET,optimal (r=2),1.0,0.0011970000000000001,2,4,16
+shopkit/pricing.py:12,shopkit/pricing.py::bulk_discount,RET,optimal (r=3),1.0,0.001804,3,4,16
+shopkit/pricing.py:12,shopkit/pricing.py::bulk_discount,RET,safe (all covering),1.0,3.671871,16,4,16
+shopkit/pricing.py:13,shopkit/pricing.py::bulk_discount,NEG,optimal (r=1),1.0,0.000595,1,9,16
+shopkit/pricing.py:13,shopkit/pricing.py::bulk_discount,NEG,greedy,1.0,0.000595,1,9,16
+shopkit/pricing.py:13,shopkit/pricing.py::bulk_discount,NEG,reverse-delete,1.0,0.000595,1,9,16
+shopkit/pricing.py:13,shopkit/pricing.py::bulk_discount,NEG,random cover,0.6,0.15631795,1,9,16
+shopkit/pricing.py:13,shopkit/pricing.py::bulk_discount,NEG,optimal (r=2),1.0,0.0011970000000000001,2,9,16
+shopkit/pricing.py:13,shopkit/pricing.py::bulk_discount,NEG,optimal (r=3),1.0,0.001804,3,9,16
+shopkit/pricing.py:13,shopkit/pricing.py::bulk_discount,NEG,safe (all covering),1.0,3.671871,16,9,16
+shopkit/pricing.py:14,shopkit/pricing.py::bulk_discount,CRP,optimal (r=1),0.0,0.000595,1,6,16
+shopkit/pricing.py:14,shopkit/pricing.py::bulk_discount,CRP,greedy,0.0,0.000595,1,6,16
+shopkit/pricing.py:14,shopkit/pricing.py::bulk_discount,CRP,reverse-delete,0.0,0.000595,1,6,16
+shopkit/pricing.py:14,shopkit/pricing.py::bulk_discount,CRP,random cover,0.35,0.15631795,1,6,16
+shopkit/pricing.py:14,shopkit/pricing.py::bulk_discount,CRP,optimal (r=2),1.0,0.0011970000000000001,2,6,16
+shopkit/pricing.py:14,shopkit/pricing.py::bulk_discount,CRP,optimal (r=3),1.0,0.001804,3,6,16
+shopkit/pricing.py:14,shopkit/pricing.py::bulk_discount,CRP,safe (all covering),1.0,3.671871,16,6,16
+shopkit/pricing.py:15,shopkit/pricing.py::bulk_discount,RET,optimal (r=1),0.0,0.000595,1,11,16
+shopkit/pricing.py:15,shopkit/pricing.py::bulk_discount,RET,greedy,0.0,0.000595,1,11,16
+shopkit/pricing.py:15,shopkit/pricing.py::bulk_discount,RET,reverse-delete,0.0,0.000595,1,11,16
+shopkit/pricing.py:15,shopkit/pricing.py::bulk_discount,RET,random cover,0.7,0.15631795,1,11,16
+shopkit/pricing.py:15,shopkit/pricing.py::bulk_discount,RET,optimal (r=2),1.0,0.0011970000000000001,2,11,16
+shopkit/pricing.py:15,shopkit/pricing.py::bulk_discount,RET,optimal (r=3),1.0,0.001804,3,11,16
+shopkit/pricing.py:15,shopkit/pricing.py::bulk_discount,RET,safe (all covering),1.0,3.671871,16,11,16
+shopkit/pricing.py:16,shopkit/pricing.py::Coupon.applies,ROR,optimal (r=1),0.0,0.000462,1,1,7
+shopkit/pricing.py:16,shopkit/pricing.py::Coupon.applies,ROR,greedy,0.0,0.000462,1,1,7
+shopkit/pricing.py:16,shopkit/pricing.py::Coupon.applies,ROR,reverse-delete,0.0,0.000462,1,1,7
+shopkit/pricing.py:16,shopkit/pricing.py::Coupon.applies,ROR,random cover,0.1,0.2185974,1,1,7
+shopkit/pricing.py:16,shopkit/pricing.py::Coupon.applies,ROR,optimal (r=2),1.0,0.000929,2,1,7
+shopkit/pricing.py:16,shopkit/pricing.py::Coupon.applies,ROR,optimal (r=3),1.0,0.001399,3,1,7
+shopkit/pricing.py:16,shopkit/pricing.py::Coupon.applies,ROR,safe (all covering),1.0,0.906207,7,1,7
+shopkit/pricing.py:17,shopkit/pricing.py::Coupon.applies,RET,optimal (r=1),1.0,0.000462,1,7,7
+shopkit/pricing.py:17,shopkit/pricing.py::Coupon.applies,RET,greedy,1.0,0.000462,1,7,7
+shopkit/pricing.py:17,shopkit/pricing.py::Coupon.applies,RET,reverse-delete,1.0,0.000462,1,7,7
+shopkit/pricing.py:17,shopkit/pricing.py::Coupon.applies,RET,random cover,1.0,0.2185974,1,7,7
+shopkit/pricing.py:17,shopkit/pricing.py::Coupon.applies,RET,optimal (r=2),1.0,0.000929,2,7,7
+shopkit/pricing.py:17,shopkit/pricing.py::Coupon.applies,RET,optimal (r=3),1.0,0.001399,3,7,7
+shopkit/pricing.py:17,shopkit/pricing.py::Coupon.applies,RET,safe (all covering),1.0,0.906207,7,7,7
+shopkit/pricing.py:18,shopkit/pricing.py::Coupon.discount,CRP,optimal (r=1),0.0,0.000462,1,1,7
+shopkit/pricing.py:18,shopkit/pricing.py::Coupon.discount,CRP,greedy,0.0,0.000462,1,1,7
+shopkit/pricing.py:18,shopkit/pricing.py::Coupon.discount,CRP,reverse-delete,0.0,0.000462,1,1,7
+shopkit/pricing.py:18,shopkit/pricing.py::Coupon.discount,CRP,random cover,0.1,0.2185974,1,1,7
+shopkit/pricing.py:18,shopkit/pricing.py::Coupon.discount,CRP,optimal (r=2),1.0,0.000929,2,1,7
+shopkit/pricing.py:18,shopkit/pricing.py::Coupon.discount,CRP,optimal (r=3),1.0,0.001399,3,1,7
+shopkit/pricing.py:18,shopkit/pricing.py::Coupon.discount,CRP,safe (all covering),1.0,0.906207,7,1,7
+shopkit/pricing.py:19,shopkit/pricing.py::Coupon.discount,RET,optimal (r=1),0.0,0.000462,1,3,7
+shopkit/pricing.py:19,shopkit/pricing.py::Coupon.discount,RET,greedy,0.0,0.000462,1,3,7
+shopkit/pricing.py:19,shopkit/pricing.py::Coupon.discount,RET,reverse-delete,0.0,0.000462,1,3,7
+shopkit/pricing.py:19,shopkit/pricing.py::Coupon.discount,RET,random cover,0.4,0.2185974,1,3,7
+shopkit/pricing.py:19,shopkit/pricing.py::Coupon.discount,RET,optimal (r=2),1.0,0.000929,2,3,7
+shopkit/pricing.py:19,shopkit/pricing.py::Coupon.discount,RET,optimal (r=3),1.0,0.001399,3,3,7
+shopkit/pricing.py:19,shopkit/pricing.py::Coupon.discount,RET,safe (all covering),1.0,0.906207,7,3,7
+shopkit/pricing.py:20,shopkit/pricing.py::Coupon.discount,NEG,optimal (r=1),1.0,0.000462,1,7,7
+shopkit/pricing.py:20,shopkit/pricing.py::Coupon.discount,NEG,greedy,1.0,0.000462,1,7,7
+shopkit/pricing.py:20,shopkit/pricing.py::Coupon.discount,NEG,reverse-delete,1.0,0.000462,1,7,7
+shopkit/pricing.py:20,shopkit/pricing.py::Coupon.discount,NEG,random cover,1.0,0.2185974,1,7,7
+shopkit/pricing.py:20,shopkit/pricing.py::Coupon.discount,NEG,optimal (r=2),1.0,0.000929,2,7,7
+shopkit/pricing.py:20,shopkit/pricing.py::Coupon.discount,NEG,optimal (r=3),1.0,0.001399,3,7,7
+shopkit/pricing.py:20,shopkit/pricing.py::Coupon.discount,NEG,safe (all covering),1.0,0.906207,7,7,7
+shopkit/pricing.py:21,shopkit/pricing.py::Coupon.discount,AOR,optimal (r=1),0.0,0.000462,1,5,7
+shopkit/pricing.py:21,shopkit/pricing.py::Coupon.discount,AOR,greedy,0.0,0.000462,1,5,7
+shopkit/pricing.py:21,shopkit/pricing.py::Coupon.discount,AOR,reverse-delete,0.0,0.000462,1,5,7
+shopkit/pricing.py:21,shopkit/pricing.py::Coupon.discount,AOR,random cover,0.65,0.2185974,1,5,7
+shopkit/pricing.py:21,shopkit/pricing.py::Coupon.discount,AOR,optimal (r=2),1.0,0.000929,2,5,7
+shopkit/pricing.py:21,shopkit/pricing.py::Coupon.discount,AOR,optimal (r=3),1.0,0.001399,3,5,7
+shopkit/pricing.py:21,shopkit/pricing.py::Coupon.discount,AOR,safe (all covering),1.0,0.906207,7,5,7
+shopkit/pricing.py:22,shopkit/pricing.py::Coupon.discount,RET,optimal (r=1),1.0,0.000462,1,7,7
+shopkit/pricing.py:22,shopkit/pricing.py::Coupon.discount,RET,greedy,1.0,0.000462,1,7,7
+shopkit/pricing.py:22,shopkit/pricing.py::Coupon.discount,RET,reverse-delete,1.0,0.000462,1,7,7
+shopkit/pricing.py:22,shopkit/pricing.py::Coupon.discount,RET,random cover,1.0,0.2185974,1,7,7
+shopkit/pricing.py:22,shopkit/pricing.py::Coupon.discount,RET,optimal (r=2),1.0,0.000929,2,7,7
+shopkit/pricing.py:22,shopkit/pricing.py::Coupon.discount,RET,optimal (r=3),1.0,0.001399,3,7,7
+shopkit/pricing.py:22,shopkit/pricing.py::Coupon.discount,RET,safe (all covering),1.0,0.906207,7,7,7
+shopkit/pricing.py:25,shopkit/pricing.py::best_coupon,NEG,optimal (r=1),1.0,0.000499,1,4,12
+shopkit/pricing.py:25,shopkit/pricing.py::best_coupon,NEG,greedy,1.0,0.000499,1,4,12
+shopkit/pricing.py:25,shopkit/pricing.py::best_coupon,NEG,reverse-delete,1.0,0.000499,1,4,12
+shopkit/pricing.py:25,shopkit/pricing.py::best_coupon,NEG,random cover,0.35,0.3966075,1,4,12
+shopkit/pricing.py:25,shopkit/pricing.py::best_coupon,NEG,optimal (r=2),1.0,0.001094,2,4,12
+shopkit/pricing.py:25,shopkit/pricing.py::best_coupon,NEG,optimal (r=3),1.0,0.001703,3,4,12
+shopkit/pricing.py:25,shopkit/pricing.py::best_coupon,NEG,safe (all covering),1.0,3.669265,12,4,12
+shopkit/pricing.py:26,shopkit/pricing.py::best_coupon,RET,optimal (r=1),1.0,0.000499,1,4,12
+shopkit/pricing.py:26,shopkit/pricing.py::best_coupon,RET,greedy,1.0,0.000499,1,4,12
+shopkit/pricing.py:26,shopkit/pricing.py::best_coupon,RET,reverse-delete,1.0,0.000499,1,4,12
+shopkit/pricing.py:26,shopkit/pricing.py::best_coupon,RET,random cover,0.35,0.3966075,1,4,12
+shopkit/pricing.py:26,shopkit/pricing.py::best_coupon,RET,optimal (r=2),1.0,0.001094,2,4,12
+shopkit/pricing.py:26,shopkit/pricing.py::best_coupon,RET,optimal (r=3),1.0,0.001703,3,4,12
+shopkit/pricing.py:26,shopkit/pricing.py::best_coupon,RET,safe (all covering),1.0,3.669265,12,4,12
+shopkit/text.py:0,shopkit/text.py::slugify,RET,optimal (r=1),1.0,0.001247,1,2,2
+shopkit/text.py:0,shopkit/text.py::slugify,RET,greedy,1.0,0.001247,1,2,2
+shopkit/text.py:0,shopkit/text.py::slugify,RET,reverse-delete,1.0,0.001247,1,2,2
+shopkit/text.py:0,shopkit/text.py::slugify,RET,random cover,1.0,0.3389819,1,2,2
+shopkit/text.py:0,shopkit/text.py::slugify,RET,optimal (r=2),1.0,0.753016,2,2,2
+shopkit/text.py:0,shopkit/text.py::slugify,RET,optimal (r=3),1.0,0.753016,2,2,2
+shopkit/text.py:0,shopkit/text.py::slugify,RET,safe (all covering),1.0,0.753016,2,2,2
+shopkit/text.py:2,shopkit/text.py::truncate,RET,optimal (r=1),1.0,0.000456,1,2,2
+shopkit/text.py:2,shopkit/text.py::truncate,RET,greedy,1.0,0.000456,1,2,2
+shopkit/text.py:2,shopkit/text.py::truncate,RET,reverse-delete,1.0,0.000456,1,2,2
+shopkit/text.py:2,shopkit/text.py::truncate,RET,random cover,1.0,0.361203,1,2,2
+shopkit/text.py:2,shopkit/text.py::truncate,RET,optimal (r=2),1.0,0.8025720000000001,2,2,2
+shopkit/text.py:2,shopkit/text.py::truncate,RET,optimal (r=3),1.0,0.8025720000000001,2,2,2
+shopkit/text.py:2,shopkit/text.py::truncate,RET,safe (all covering),1.0,0.8025720000000001,2,2,2
+shopkit/text.py:3,shopkit/text.py::truncate,NEG,optimal (r=1),1.0,0.000456,1,2,2
+shopkit/text.py:3,shopkit/text.py::truncate,NEG,greedy,1.0,0.000456,1,2,2
+shopkit/text.py:3,shopkit/text.py::truncate,NEG,reverse-delete,1.0,0.000456,1,2,2
+shopkit/text.py:3,shopkit/text.py::truncate,NEG,random cover,1.0,0.361203,1,2,2
+shopkit/text.py:3,shopkit/text.py::truncate,NEG,optimal (r=2),1.0,0.8025720000000001,2,2,2
+shopkit/text.py:3,shopkit/text.py::truncate,NEG,optimal (r=3),1.0,0.8025720000000001,2,2,2
+shopkit/text.py:3,shopkit/text.py::truncate,NEG,safe (all covering),1.0,0.8025720000000001,2,2,2
+shopkit/text.py:5,shopkit/text.py::truncate,RET,optimal (r=1),1.0,0.000456,1,1,2
+shopkit/text.py:5,shopkit/text.py::truncate,RET,greedy,1.0,0.000456,1,1,2
+shopkit/text.py:5,shopkit/text.py::truncate,RET,reverse-delete,1.0,0.000456,1,1,2
+shopkit/text.py:5,shopkit/text.py::truncate,RET,random cover,0.55,0.361203,1,1,2
+shopkit/text.py:5,shopkit/text.py::truncate,RET,optimal (r=2),1.0,0.8025720000000001,2,1,2
+shopkit/text.py:5,shopkit/text.py::truncate,RET,optimal (r=3),1.0,0.8025720000000001,2,1,2
+shopkit/text.py:5,shopkit/text.py::truncate,RET,safe (all covering),1.0,0.8025720000000001,2,1,2
+shopkit/text.py:6,shopkit/text.py::truncate,NEG,optimal (r=1),1.0,0.000456,1,1,2
+shopkit/text.py:6,shopkit/text.py::truncate,NEG,greedy,1.0,0.000456,1,1,2
+shopkit/text.py:6,shopkit/text.py::truncate,NEG,reverse-delete,1.0,0.000456,1,1,2
+shopkit/text.py:6,shopkit/text.py::truncate,NEG,random cover,0.55,0.361203,1,1,2
+shopkit/text.py:6,shopkit/text.py::truncate,NEG,optimal (r=2),1.0,0.8025720000000001,2,1,2
+shopkit/text.py:6,shopkit/text.py::truncate,NEG,optimal (r=3),1.0,0.8025720000000001,2,1,2
+shopkit/text.py:6,shopkit/text.py::truncate,NEG,safe (all covering),1.0,0.8025720000000001,2,1,2
+shopkit/text.py:7,shopkit/text.py::truncate,AOR,optimal (r=1),1.0,0.000456,1,1,2
+shopkit/text.py:7,shopkit/text.py::truncate,AOR,greedy,1.0,0.000456,1,1,2
+shopkit/text.py:7,shopkit/text.py::truncate,AOR,reverse-delete,1.0,0.000456,1,1,2
+shopkit/text.py:7,shopkit/text.py::truncate,AOR,random cover,0.55,0.361203,1,1,2
+shopkit/text.py:7,shopkit/text.py::truncate,AOR,optimal (r=2),1.0,0.8025720000000001,2,1,2
+shopkit/text.py:7,shopkit/text.py::truncate,AOR,optimal (r=3),1.0,0.8025720000000001,2,1,2
+shopkit/text.py:7,shopkit/text.py::truncate,AOR,safe (all covering),1.0,0.8025720000000001,2,1,2
+shopkit/text.py:8,shopkit/text.py::truncate,AOR,optimal (r=1),1.0,0.000456,1,1,2
+shopkit/text.py:8,shopkit/text.py::truncate,AOR,greedy,1.0,0.000456,1,1,2
+shopkit/text.py:8,shopkit/text.py::truncate,AOR,reverse-delete,1.0,0.000456,1,1,2
+shopkit/text.py:8,shopkit/text.py::truncate,AOR,random cover,0.55,0.361203,1,1,2
+shopkit/text.py:8,shopkit/text.py::truncate,AOR,optimal (r=2),1.0,0.8025720000000001,2,1,2
+shopkit/text.py:8,shopkit/text.py::truncate,AOR,optimal (r=3),1.0,0.8025720000000001,2,1,2
+shopkit/text.py:8,shopkit/text.py::truncate,AOR,safe (all covering),1.0,0.8025720000000001,2,1,2
+shopkit/text.py:9,shopkit/text.py::truncate,RET,optimal (r=1),1.0,0.000456,1,1,2
+shopkit/text.py:9,shopkit/text.py::truncate,RET,greedy,1.0,0.000456,1,1,2
+shopkit/text.py:9,shopkit/text.py::truncate,RET,reverse-delete,1.0,0.000456,1,1,2
+shopkit/text.py:9,shopkit/text.py::truncate,RET,random cover,0.55,0.361203,1,1,2
+shopkit/text.py:9,shopkit/text.py::truncate,RET,optimal (r=2),1.0,0.8025720000000001,2,1,2
+shopkit/text.py:9,shopkit/text.py::truncate,RET,optimal (r=3),1.0,0.8025720000000001,2,1,2
+shopkit/text.py:9,shopkit/text.py::truncate,RET,safe (all covering),1.0,0.8025720000000001,2,1,2
+shopkit/text.py:10,shopkit/text.py::pluralize,CRP,optimal (r=1),1.0,0.000659,1,4,7
+shopkit/text.py:10,shopkit/text.py::pluralize,CRP,greedy,1.0,0.000659,1,4,7
+shopkit/text.py:10,shopkit/text.py::pluralize,CRP,reverse-delete,1.0,0.000659,1,4,7
+shopkit/text.py:10,shopkit/text.py::pluralize,CRP,random cover,0.65,0.041041150000000005,1,4,7
+shopkit/text.py:10,shopkit/text.py::pluralize,CRP,optimal (r=2),1.0,0.00132,2,4,7
+shopkit/text.py:10,shopkit/text.py::pluralize,CRP,optimal (r=3),1.0,0.001997,3,4,7
+shopkit/text.py:10,shopkit/text.py::pluralize,CRP,safe (all covering),1.0,0.8076380000000001,7,4,7
+shopkit/text.py:11,shopkit/text.py::pluralize,ROR,optimal (r=1),1.0,0.000659,1,7,7
+shopkit/text.py:11,shopkit/text.py::pluralize,ROR,greedy,1.0,0.000659,1,7,7
+shopkit/text.py:11,shopkit/text.py::pluralize,ROR,reverse-delete,1.0,0.000659,1,7,7
+shopkit/text.py:11,shopkit/text.py::pluralize,ROR,random cover,1.0,0.041041150000000005,1,7,7
+shopkit/text.py:11,shopkit/text.py::pluralize,ROR,optimal (r=2),1.0,0.00132,2,7,7
+shopkit/text.py:11,shopkit/text.py::pluralize,ROR,optimal (r=3),1.0,0.001997,3,7,7
+shopkit/text.py:11,shopkit/text.py::pluralize,ROR,safe (all covering),1.0,0.8076380000000001,7,7,7
+shopkit/text.py:12,shopkit/text.py::pluralize,RET,optimal (r=1),0.0,0.000659,1,1,7
+shopkit/text.py:12,shopkit/text.py::pluralize,RET,greedy,0.0,0.000659,1,1,7
+shopkit/text.py:12,shopkit/text.py::pluralize,RET,reverse-delete,0.0,0.000659,1,1,7
+shopkit/text.py:12,shopkit/text.py::pluralize,RET,random cover,0.15,0.041041150000000005,1,1,7
+shopkit/text.py:12,shopkit/text.py::pluralize,RET,optimal (r=2),0.0,0.00132,2,1,7
+shopkit/text.py:12,shopkit/text.py::pluralize,RET,optimal (r=3),0.0,0.001997,3,1,7
+shopkit/text.py:12,shopkit/text.py::pluralize,RET,safe (all covering),1.0,0.8076380000000001,7,1,7
+shopkit/text.py:13,shopkit/text.py::pluralize,NEG,optimal (r=1),1.0,0.000659,1,7,7
+shopkit/text.py:13,shopkit/text.py::pluralize,NEG,greedy,1.0,0.000659,1,7,7
+shopkit/text.py:13,shopkit/text.py::pluralize,NEG,reverse-delete,1.0,0.000659,1,7,7
+shopkit/text.py:13,shopkit/text.py::pluralize,NEG,random cover,1.0,0.041041150000000005,1,7,7
+shopkit/text.py:13,shopkit/text.py::pluralize,NEG,optimal (r=2),1.0,0.00132,2,7,7
+shopkit/text.py:13,shopkit/text.py::pluralize,NEG,optimal (r=3),1.0,0.001997,3,7,7
+shopkit/text.py:13,shopkit/text.py::pluralize,NEG,safe (all covering),1.0,0.8076380000000001,7,7,7
+shopkit/text.py:14,shopkit/text.py::pluralize,CRP,optimal (r=1),1.0,0.000659,1,1,7
+shopkit/text.py:14,shopkit/text.py::pluralize,CRP,greedy,1.0,0.000659,1,1,7
+shopkit/text.py:14,shopkit/text.py::pluralize,CRP,reverse-delete,1.0,0.000659,1,1,7
+shopkit/text.py:14,shopkit/text.py::pluralize,CRP,random cover,0.15,0.041041150000000005,1,1,7
+shopkit/text.py:14,shopkit/text.py::pluralize,CRP,optimal (r=2),1.0,0.00132,2,1,7
+shopkit/text.py:14,shopkit/text.py::pluralize,CRP,optimal (r=3),1.0,0.001997,3,1,7
+shopkit/text.py:14,shopkit/text.py::pluralize,CRP,safe (all covering),1.0,0.8076380000000001,7,1,7
+shopkit/text.py:15,shopkit/text.py::pluralize,CRP,optimal (r=1),0.0,0.000659,1,1,7
+shopkit/text.py:15,shopkit/text.py::pluralize,CRP,greedy,0.0,0.000659,1,1,7
+shopkit/text.py:15,shopkit/text.py::pluralize,CRP,reverse-delete,0.0,0.000659,1,1,7
+shopkit/text.py:15,shopkit/text.py::pluralize,CRP,random cover,0.2,0.041041150000000005,1,1,7
+shopkit/text.py:15,shopkit/text.py::pluralize,CRP,optimal (r=2),0.0,0.00132,2,1,7
+shopkit/text.py:15,shopkit/text.py::pluralize,CRP,optimal (r=3),0.0,0.001997,3,1,7
+shopkit/text.py:15,shopkit/text.py::pluralize,CRP,safe (all covering),1.0,0.8076380000000001,7,1,7
+shopkit/text.py:16,shopkit/text.py::pluralize,ROR,optimal (r=1),1.0,0.000659,1,2,7
+shopkit/text.py:16,shopkit/text.py::pluralize,ROR,greedy,1.0,0.000659,1,2,7
+shopkit/text.py:16,shopkit/text.py::pluralize,ROR,reverse-delete,1.0,0.000659,1,2,7
+shopkit/text.py:16,shopkit/text.py::pluralize,ROR,random cover,0.35,0.041041150000000005,1,2,7
+shopkit/text.py:16,shopkit/text.py::pluralize,ROR,optimal (r=2),1.0,0.00132,2,2,7
+shopkit/text.py:16,shopkit/text.py::pluralize,ROR,optimal (r=3),1.0,0.001997,3,2,7
+shopkit/text.py:16,shopkit/text.py::pluralize,ROR,safe (all covering),1.0,0.8076380000000001,7,2,7
+shopkit/text.py:17,shopkit/text.py::pluralize,LCR,optimal (r=1),1.0,0.000659,1,2,7
+shopkit/text.py:17,shopkit/text.py::pluralize,LCR,greedy,1.0,0.000659,1,2,7
+shopkit/text.py:17,shopkit/text.py::pluralize,LCR,reverse-delete,1.0,0.000659,1,2,7
+shopkit/text.py:17,shopkit/text.py::pluralize,LCR,random cover,0.25,0.041041150000000005,1,2,7
+shopkit/text.py:17,shopkit/text.py::pluralize,LCR,optimal (r=2),1.0,0.00132,2,2,7
+shopkit/text.py:17,shopkit/text.py::pluralize,LCR,optimal (r=3),1.0,0.001997,3,2,7
+shopkit/text.py:17,shopkit/text.py::pluralize,LCR,safe (all covering),1.0,0.8076380000000001,7,2,7
+shopkit/text.py:18,shopkit/text.py::pluralize,CRP,optimal (r=1),0.0,0.000659,1,1,7
+shopkit/text.py:18,shopkit/text.py::pluralize,CRP,greedy,0.0,0.000659,1,1,7
+shopkit/text.py:18,shopkit/text.py::pluralize,CRP,reverse-delete,0.0,0.000659,1,1,7
+shopkit/text.py:18,shopkit/text.py::pluralize,CRP,random cover,0.2,0.041041150000000005,1,1,7
+shopkit/text.py:18,shopkit/text.py::pluralize,CRP,optimal (r=2),0.0,0.00132,2,1,7
+shopkit/text.py:18,shopkit/text.py::pluralize,CRP,optimal (r=3),0.0,0.001997,3,1,7
+shopkit/text.py:18,shopkit/text.py::pluralize,CRP,safe (all covering),1.0,0.8076380000000001,7,1,7
+shopkit/text.py:19,shopkit/text.py::pluralize,AOR,optimal (r=1),0.0,0.000659,1,1,7
+shopkit/text.py:19,shopkit/text.py::pluralize,AOR,greedy,0.0,0.000659,1,1,7
+shopkit/text.py:19,shopkit/text.py::pluralize,AOR,reverse-delete,0.0,0.000659,1,1,7
+shopkit/text.py:19,shopkit/text.py::pluralize,AOR,random cover,0.2,0.041041150000000005,1,1,7
+shopkit/text.py:19,shopkit/text.py::pluralize,AOR,optimal (r=2),0.0,0.00132,2,1,7
+shopkit/text.py:19,shopkit/text.py::pluralize,AOR,optimal (r=3),0.0,0.001997,3,1,7
+shopkit/text.py:19,shopkit/text.py::pluralize,AOR,safe (all covering),1.0,0.8076380000000001,7,1,7
+shopkit/text.py:20,shopkit/text.py::pluralize,RET,optimal (r=1),0.0,0.000659,1,1,7
+shopkit/text.py:20,shopkit/text.py::pluralize,RET,greedy,0.0,0.000659,1,1,7
+shopkit/text.py:20,shopkit/text.py::pluralize,RET,reverse-delete,0.0,0.000659,1,1,7
+shopkit/text.py:20,shopkit/text.py::pluralize,RET,random cover,0.2,0.041041150000000005,1,1,7
+shopkit/text.py:20,shopkit/text.py::pluralize,RET,optimal (r=2),0.0,0.00132,2,1,7
+shopkit/text.py:20,shopkit/text.py::pluralize,RET,optimal (r=3),0.0,0.001997,3,1,7
+shopkit/text.py:20,shopkit/text.py::pluralize,RET,safe (all covering),1.0,0.8076380000000001,7,1,7
+shopkit/text.py:21,shopkit/text.py::pluralize,NEG,optimal (r=1),1.0,0.000659,1,6,7
+shopkit/text.py:21,shopkit/text.py::pluralize,NEG,greedy,1.0,0.000659,1,6,7
+shopkit/text.py:21,shopkit/text.py::pluralize,NEG,reverse-delete,1.0,0.000659,1,6,7
+shopkit/text.py:21,shopkit/text.py::pluralize,NEG,random cover,0.85,0.041041150000000005,1,6,7
+shopkit/text.py:21,shopkit/text.py::pluralize,NEG,optimal (r=2),1.0,0.00132,2,6,7
+shopkit/text.py:21,shopkit/text.py::pluralize,NEG,optimal (r=3),1.0,0.001997,3,6,7
+shopkit/text.py:21,shopkit/text.py::pluralize,NEG,safe (all covering),1.0,0.8076380000000001,7,6,7
+shopkit/text.py:22,shopkit/text.py::pluralize,AOR,optimal (r=1),0.0,0.000659,1,2,7
+shopkit/text.py:22,shopkit/text.py::pluralize,AOR,greedy,0.0,0.000659,1,2,7
+shopkit/text.py:22,shopkit/text.py::pluralize,AOR,reverse-delete,0.0,0.000659,1,2,7
+shopkit/text.py:22,shopkit/text.py::pluralize,AOR,random cover,0.2,0.041041150000000005,1,2,7
+shopkit/text.py:22,shopkit/text.py::pluralize,AOR,optimal (r=2),1.0,0.00132,2,2,7
+shopkit/text.py:22,shopkit/text.py::pluralize,AOR,optimal (r=3),1.0,0.001997,3,2,7
+shopkit/text.py:22,shopkit/text.py::pluralize,AOR,safe (all covering),1.0,0.8076380000000001,7,2,7
+shopkit/text.py:23,shopkit/text.py::pluralize,RET,optimal (r=1),0.0,0.000659,1,2,7
+shopkit/text.py:23,shopkit/text.py::pluralize,RET,greedy,0.0,0.000659,1,2,7
+shopkit/text.py:23,shopkit/text.py::pluralize,RET,reverse-delete,0.0,0.000659,1,2,7
+shopkit/text.py:23,shopkit/text.py::pluralize,RET,random cover,0.2,0.041041150000000005,1,2,7
+shopkit/text.py:23,shopkit/text.py::pluralize,RET,optimal (r=2),1.0,0.00132,2,2,7
+shopkit/text.py:23,shopkit/text.py::pluralize,RET,optimal (r=3),1.0,0.001997,3,2,7
+shopkit/text.py:23,shopkit/text.py::pluralize,RET,safe (all covering),1.0,0.8076380000000001,7,2,7
+shopkit/text.py:24,shopkit/text.py::pluralize,NEG,optimal (r=1),1.0,0.000659,1,5,7
+shopkit/text.py:24,shopkit/text.py::pluralize,NEG,greedy,1.0,0.000659,1,5,7
+shopkit/text.py:24,shopkit/text.py::pluralize,NEG,reverse-delete,1.0,0.000659,1,5,7
+shopkit/text.py:24,shopkit/text.py::pluralize,NEG,random cover,0.65,0.041041150000000005,1,5,7
+shopkit/text.py:24,shopkit/text.py::pluralize,NEG,optimal (r=2),1.0,0.00132,2,5,7
+shopkit/text.py:24,shopkit/text.py::pluralize,NEG,optimal (r=3),1.0,0.001997,3,5,7
+shopkit/text.py:24,shopkit/text.py::pluralize,NEG,safe (all covering),1.0,0.8076380000000001,7,5,7
+shopkit/text.py:25,shopkit/text.py::pluralize,AOR,optimal (r=1),1.0,0.000659,1,3,7
+shopkit/text.py:25,shopkit/text.py::pluralize,AOR,greedy,1.0,0.000659,1,3,7
+shopkit/text.py:25,shopkit/text.py::pluralize,AOR,reverse-delete,1.0,0.000659,1,3,7
+shopkit/text.py:25,shopkit/text.py::pluralize,AOR,random cover,0.45,0.041041150000000005,1,3,7
+shopkit/text.py:25,shopkit/text.py::pluralize,AOR,optimal (r=2),1.0,0.00132,2,3,7
+shopkit/text.py:25,shopkit/text.py::pluralize,AOR,optimal (r=3),1.0,0.001997,3,3,7
+shopkit/text.py:25,shopkit/text.py::pluralize,AOR,safe (all covering),1.0,0.8076380000000001,7,3,7
+shopkit/text.py:26,shopkit/text.py::pluralize,RET,optimal (r=1),1.0,0.000659,1,3,7
+shopkit/text.py:26,shopkit/text.py::pluralize,RET,greedy,1.0,0.000659,1,3,7
+shopkit/text.py:26,shopkit/text.py::pluralize,RET,reverse-delete,1.0,0.000659,1,3,7
+shopkit/text.py:26,shopkit/text.py::pluralize,RET,random cover,0.45,0.041041150000000005,1,3,7
+shopkit/text.py:26,shopkit/text.py::pluralize,RET,optimal (r=2),1.0,0.00132,2,3,7
+shopkit/text.py:26,shopkit/text.py::pluralize,RET,optimal (r=3),1.0,0.001997,3,3,7
+shopkit/text.py:26,shopkit/text.py::pluralize,RET,safe (all covering),1.0,0.8076380000000001,7,3,7
