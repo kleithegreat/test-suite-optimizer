@@ -1,16 +1,13 @@
 __pycache__/
 *.pyc
 .pytest_cache/
-.hypothesis/
 result
 result-*
 *.egg-info/
 build/
 .venv/
-bench/.cache/
-docs/report/*.aux
-docs/report/*.log
-docs/report/*.fls
-docs/report/*.fdb_latexmk
-docs/report/*.out
 .ruff_cache/
+
+# Local collection output and macOS metadata
+/coverage.json
+.DS_Store
