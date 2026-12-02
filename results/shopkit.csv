@@ -1,0 +1,7 @@
+algorithm,status,skip_reason,runtime_basis,repeat,full_test_count,selected_test_count,target_function_count,covered_target_count,complete,full_recorded_time,selected_recorded_time,recorded_time_saved,recorded_time_saved_percent,selection_time_median,estimated_selected_time_with_overhead,selected_tests,uncovered_functions
+run_all,completed,,recorded_per_test_times,10,69,69,37,37,True,3.963492,3.963492,0.0,0.0,6.562506314367056e-06,3.9634985625063144,,
+weighted_set_cover,completed,,recorded_per_test_times,10,69,17,37,37,True,3.963492,0.9855170000000001,2.977975,75.13513336219675,0.00022147898562252522,0.9857384789856226,,
+unweighted_set_cover,completed,,recorded_per_test_times,10,69,8,37,37,True,3.963492,2.150668,1.812824,45.73805119324071,7.193749479483813e-05,2.150739937494795,,
+all_affected,completed,,recorded_per_test_times,10,69,69,37,37,True,3.963492,3.963492,0.0,0.0,1.7750004190020263e-05,3.96350975000419,,
+reverse_delete,completed,,recorded_per_test_times,10,69,10,37,37,True,3.963492,0.9777720000000001,2.9857199999999997,75.33054185551528,0.00011320800695102662,0.9778852080069511,,
+exact_dp,skipped,exact_dp supports at most 16 requested targets; received 37,recorded_per_test_times,10,69,,37,,,3.963492,,,,,,,

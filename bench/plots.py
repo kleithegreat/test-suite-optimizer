@@ -1,349 +1,213 @@
-"""Render figures from results/*.csv into results/figures/.
-
-    nix develop -c python bench/plots.py
-
-Style: one axis per chart, thin lines, recessive grid, legend for >= 2 series.
-Every algorithm keeps the same color (and marker) in every figure; exact
-solvers are drawn in neutral grays since they are the reference, not a series
-being compared.  Categorical palette validated with the dataviz validator
-(light mode; markers are the secondary encoding for the four low-contrast hues).
-"""
+"""Render CSV results as PNG and PDF figures: python -m bench.plots."""
 
 from __future__ import annotations
 
 import csv
-import statistics
+import os
+import shutil
+import subprocess
 from collections import defaultdict
 from pathlib import Path
+from statistics import mean, median
 
-import matplotlib
+# Keep plotting caches inside the project, including in restricted environments.
+os.environ.setdefault('MPLCONFIGDIR', str(Path(__file__).resolve().parents[1] / '.cache' / 'matplotlib'))
+os.environ.setdefault('MPLBACKEND', 'Agg')
 
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.ticker import FixedLocator, FormatStrFormatter, NullFormatter  # noqa: E402
+import matplotlib.pyplot as plt
+from matplotlib import font_manager
 
-RES = Path(__file__).resolve().parents[1] / "results"
-FIG = RES / "figures"
-
-INK, INK2, GRID = "#191919", "#666666", "#e4e4e4"
-COLOR = {
-    "greedy": "#257de0",
-    "primal-dual": "#f47230",
-    "lp-round": "#00b894",
-    "local-search": "#f2a600",
-    "reverse-delete": "#ee7fac",
-    "greedy-unweighted": "#008a17",
-    "cheapest-first": "#6a4ce2",
-    "primal-dual+prune": "#ec4647",
-}
-MARKER = {
-    "greedy": "o",
-    "primal-dual": "s",
-    "lp-round": "D",
-    "local-search": "^",
-    "reverse-delete": "v",
-    "greedy-unweighted": "P",
-    "cheapest-first": "X",
-    "primal-dual+prune": "*",
-}
-NEUTRAL = {
-    "ilp": ("#191919", ":", "o"),
-    "auto": ("#191919", "-", "o"),
-    "astar": ("#191919", "-", "o"),
-    "bnb": ("#666666", "--", "s"),
-    "kernel+astar": ("#999999", "-.", "D"),
-    "astar-noh": ("#bbbbbb", ":", "v"),
+ROOT = Path(__file__).resolve().parents[1]
+RESULTS = ROOT / 'results'
+FIGURES = RESULTS / 'figures'
+STYLES = {
+    'run_all': ('Run all', '#555555', 's'),
+    'all_affected': ('All affected', '#9c6544', 'D'),
+    'unweighted_set_cover': ('Unweighted set cover', '#497b70', '^'),
+    'weighted_set_cover': ('Weighted set cover', '#345e85', 'o'),
+    'reverse_delete': ('Reverse-delete', '#785b85', 'v'),
+    'exact_dp': ('Exact DP', '#202020', 'P'),
 }
 
-plt.rcParams.update(
-    {
-        "font.size": 9,
-        "axes.titlesize": 10,
-        "axes.labelsize": 9,
-        "axes.edgecolor": INK2,
-        "axes.labelcolor": INK,
-        "text.color": INK,
-        "xtick.color": INK2,
-        "ytick.color": INK2,
-        "axes.spines.top": False,
-        "axes.spines.right": False,
-        "axes.grid": True,
-        "grid.color": GRID,
-        "grid.linewidth": 0.6,
-        "legend.frameon": False,
-        "lines.linewidth": 1.5,
-        "lines.markersize": 5,
-        "figure.dpi": 150,
-        "savefig.bbox": "tight",
-    }
-)
+
+def load_rows(name: str) -> list[dict]:
+    with (RESULTS / f'{name}.csv').open(newline='') as stream:
+        return [row for row in csv.DictReader(stream) if row.get('status') != 'skipped']
 
 
-def load(name: str) -> list[dict]:
-    return list(csv.DictReader(open(RES / f"{name}.csv")))
+def save_figure(figure, name: str) -> None:
+    FIGURES.mkdir(exist_ok=True)
+    figure.savefig(FIGURES / f'{name}.png', dpi=180)
+    figure.savefig(FIGURES / f'{name}.pdf')
+    plt.close(figure)
 
 
-def style(alg: str) -> dict:
-    if alg in COLOR:
-        return dict(color=COLOR[alg], marker=MARKER[alg], linestyle="-")
-    c, ls, mk = NEUTRAL.get(alg, ("#999999", "-", "o"))
-    return dict(color=c, linestyle=ls, marker=mk)
+def bar_chart(rows: list[dict], metric: str, name: str, title: str, xlabel: str, repeats=False) -> None:
+    figure, axis = plt.subplots(figsize=(6.4, 2.65), layout='constrained')
+    names = [name for name in STYLES if any(row['algorithm'] == name for row in rows)]
+    values = [[float(row[metric]) for row in rows if row['algorithm'] == name] for name in names]
+    centers = [median(value) for value in values]
+    axis.scatter(centers, range(len(names)), c=[STYLES[name][1] for name in names], s=25, zorder=3)
+
+    if repeats:
+        errors = [[center - min(value) for center, value in zip(centers, values)],
+                  [max(value) - center for center, value in zip(centers, values)]]
+        axis.errorbar(centers, range(len(names)), xerr=errors, fmt='none', color='#222222', capsize=3)
+    axis.set_yticks(range(len(names)), [STYLES[name][0] for name in names])
+    axis.invert_yaxis()
+    axis.set_xlim(0, max(centers) * 1.25)
+
+    for index, value in enumerate(centers):
+        label = f'{value:.3f}s' if repeats else f'{value:.0f}'
+        axis.text(value + max(centers) * 0.025, index, label, va='center', fontsize=9)
+    axis.set_xlabel(xlabel)
+    axis.grid(axis='y', visible=False)
+    save_figure(figure, name)
 
 
-def save(fig, name: str) -> None:
-    FIG.mkdir(parents=True, exist_ok=True)
-    fig.savefig(FIG / f"{name}.png")
-    fig.savefig(FIG / f"{name}.pdf")
-    plt.close(fig)
-    print(f"  {name}")
+def line_chart(rows: list[dict], x: str, metric: str, name: str, title: str, xlabel: str, ylabel: str,
+               percent=False, logarithmic=False, ratio=False) -> None:
+    figure, axis = plt.subplots(figsize=(6.4, 2.65), layout='constrained')
+
+    for series, (algorithm, (label, color, marker)) in enumerate(STYLES.items()):
+        points = defaultdict(list)
+
+        for row in rows:
+
+            if row['algorithm'] == algorithm:
+                value = float(row[metric])
+
+                if percent:
+                    value = value / float(row['full_recorded_time']) * 100
+                points[float(row[x])].append(value)
+        if not points:
+            continue
+        xs = sorted(points)
+        centers = [mean(points[value]) for value in xs]
+        errors = [[center - min(points[value]) for center, value in zip(centers, xs)],
+                  [max(points[value]) - center for center, value in zip(centers, xs)]]
+        axis.errorbar(xs, centers, yerr=errors, label=label, color=color, marker=marker,
+                      markerfacecolor='white', markersize=4, markeredgewidth=0.8, linewidth=0.9,
+                      linestyle=['--', '-.', ':', '-', (0, (3, 1, 1, 1)), (0, (1, 1))][series],
+                      elinewidth=0.5, capsize=2)
+    axis.set_xlabel(xlabel)
+    axis.set_ylabel(ylabel)
+
+    if ratio:
+        axis.set_yscale('log')
+        axis.axhline(1, color='#222222', linestyle=':', linewidth=0.8)
+
+    if logarithmic:
+        axis.set_xscale('log')
+        axis.set_yscale('log')
+    elif not ratio:
+        axis.set_ylim(bottom=0)
+    axis.legend(ncol=2, loc='lower center', bbox_to_anchor=(0.5, 1.01), columnspacing=2, handlelength=2.5)
+    save_figure(figure, name)
 
 
-def line_by(rows, x, y, algs, ax, agg=statistics.mean, xfloat=float):
-    for a in algs:
-        pts = defaultdict(list)
-        for r in rows:
-            if r["algorithm"] == a and r[y] not in ("", "nan"):
-                pts[xfloat(r[x])].append(float(r[y]))
-        xs = sorted(pts)
-        if xs:
-            ax.plot(xs, [agg(pts[v]) for v in xs], label=a, **style(a))
+def small_change_figure() -> None:
+    rows = load_rows('small_change_runs')
+    selected = {row['algorithm']: int(row['selected_test_count']) for row in rows}
+    names = [name for name in STYLES if any(row['algorithm'] == name for row in rows)]
+    figure, axes = plt.subplots(1, 2, figsize=(6.4, 2.05), sharey=True, layout='constrained',
+                                gridspec_kw={'width_ratios': [1, 1.35]})
 
-
-# ----------------------------------------------------------------- figures
-def fig_quality():
-    rows = load("quality")
-    fams = ["codebase", "codebase-spread", "uniform", "freq-f3", "freq-f10"]
-    algs = [
-        "random",
-        "greedy-unweighted",
-        "cheapest-first",
-        "reverse-delete",
-        "primal-dual",
-        "primal-dual+prune",
-        "lp-round",
-        "greedy",
-        "greedy+prune",
-        "lp-randomized",
-        "local-search",
-    ]
-    fig, axes = plt.subplots(1, len(fams), figsize=(11, 3.4), sharey=True)
-    for ax, fam in zip(axes, fams):
-        for y, a in enumerate(algs):
-            rs = [float(r["ratio"]) for r in rows if r["family"] == fam and r["algorithm"] == a]
-            ax.plot([min(rs), max(rs)], [y, y], color=INK2, linewidth=1)
-            ax.plot([statistics.mean(rs)], [y], "o", color="#257de0", markersize=5)
-        ax.axvline(1.0, color=INK, linewidth=0.8)
-        ax.set_xscale("log")
-        hi = max(float(r["ratio"]) for r in rows if r["family"] == fam and r["algorithm"] in algs)
-        cands = (1, 3, 10, 30, 100) if hi > 8 else (1, 1.5, 2, 3, 5)
-        ticks = [t for t in cands if t <= hi * 1.05]
-        ax.xaxis.set_major_locator(FixedLocator(ticks))
-        ax.xaxis.set_major_formatter(FormatStrFormatter("%g"))
-        ax.xaxis.set_minor_formatter(NullFormatter())
-        ax.set_title(fam)
-        ax.set_xlabel("cost / OPT (log)")
-        ax.grid(axis="y", visible=False)
-        r0 = [r for r in rows if r["family"] == fam][0]
-        ax.text(0.98, 0.02, f"m={r0['m']}, k={r0['k']}", transform=ax.transAxes, ha="right", fontsize=7, color=INK2)
-    axes[0].set_yticks(range(len(algs)), algs)
+    for index, name in enumerate(names):
+        label, color, marker = STYLES[name]
+        values = [float(row['wall_time']) for row in rows if row['algorithm'] == name]
+        center = median(values)
+        axes[0].plot(selected[name], index, marker=marker, color=color, markerfacecolor='white', markersize=5)
+        axes[0].annotate(str(selected[name]), (selected[name], index), xytext=(5, 0),
+                         textcoords='offset points', va='center', fontsize=9)
+        offsets = [(item - (len(values) - 1) / 2) * 0.025 for item in range(len(values))]
+        axes[1].scatter(values, [index + offset for offset in offsets], color=color, alpha=0.3, s=9, zorder=2)
+        axes[1].errorbar(center, index, xerr=[[center - min(values)], [max(values) - center]],
+                         marker=marker, markersize=5, markerfacecolor='white', color=color,
+                         elinewidth=0.9, capsize=3, zorder=3)
+    axes[0].set_yticks(range(len(names)), [STYLES[name][0] for name in names])
     axes[0].invert_yaxis()
-    fig.suptitle(
-        "Solution quality: mean (dot) and min-max range over seeds, relative to the ILP optimum",
-        x=0.01,
-        y=1.04,
-        ha="left",
-    )
-    save(fig, "quality")
+    axes[0].set_ylim(len(names) - 0.5, -0.5)
+    axes[0].set_xlim(-2, max(selected.values()) * 1.2)
+    axes[0].set_xticks([0, 20, 40, 60])
+    axes[1].set_xlim(left=0)
+    axes[0].set_xlabel('(a) Selected tests')
+    axes[1].set_xlabel('(b) Wall time (s)')
+
+    for axis in axes:
+        axis.grid(axis='y', visible=False)
+    save_figure(figure, 'small_change')
 
 
-def fig_overlap():
-    rows = load("overlap")
-    algs = ["greedy", "primal-dual", "primal-dual+prune", "lp-round", "reverse-delete", "local-search"]
-    fig, ax = plt.subplots(figsize=(5.2, 3.4))
-    line_by(rows, "f", "ratio", algs, ax)
-    ax.set_xscale("log")
-    ax.set_xticks([1, 2, 3, 5, 8, 12, 20, 30], ["1", "2", "3", "5", "8", "12", "20", "30"])
-    ax.set_xlabel("overlap f (tests covering each changed function)")
-    ax.set_ylabel("mean cost / OPT")
-    ax.set_title("Overlap hurts f-dependent methods; greedy stays near optimal", loc="left")
-    ax.legend(fontsize=7, ncol=2)
-    save(fig, "overlap")
+def render_figures() -> None:
+    family = 'DejaVu Serif'
+    locator = shutil.which('kpsewhich')
 
-    fig, ax = plt.subplots(figsize=(5.2, 3.0))
-    pts = defaultdict(list)
-    for r in rows:
-        if r["algorithm"] == "greedy":
-            pts[int(r["f"])].append(int(r["kernel_tests"]))
-    xs = sorted(pts)
-    ax.plot(xs, [statistics.mean(pts[x]) for x in xs], color=INK, marker="o")
-    ax.set_xscale("log")
-    ax.set_xticks(xs, [str(x) for x in xs])
-    ax.set_xlabel("overlap f")
-    ax.set_ylabel("tests left after reductions (of 200)")
-    ax.set_title("Kernel size vs. overlap", loc="left")
-    save(fig, "overlap_kernel")
+    if locator:
+        found = subprocess.run([locator, 'LinLibertine_R.otf'], capture_output=True, text=True)
+        path = found.stdout.strip()
 
+        if found.returncode == 0 and Path(path).is_file():
+            font_manager.fontManager.addfont(path)
+            family = font_manager.FontProperties(fname=path).get_name()
+    plt.rcParams.update({
+        'font.family': family, 'font.size': 10, 'axes.labelsize': 10, 'xtick.labelsize': 9,
+        'ytick.labelsize': 9, 'legend.fontsize': 9,
+        'axes.spines.top': False, 'axes.spines.right': False, 'axes.linewidth': 0.6,
+        'axes.edgecolor': '#555555', 'axes.axisbelow': True, 'axes.grid': True,
+        'grid.color': '#dddddd', 'grid.linewidth': 0.4, 'legend.frameon': False,
+        'xtick.direction': 'out', 'ytick.direction': 'out', 'pdf.fonttype': 42,
+    })
+    small_change_figure()
+    bar_chart(load_rows('actual_runs'), 'wall_time', 'actual_runtime', 'Shopkit: actual execution time',
+              'Median wall time (seconds); whiskers show min-max across 3 runs', repeats=True)
+    bar_chart(load_rows('shopkit'), 'selected_test_count', 'selected_tests', 'Shopkit: selected test count',
+              'Number of selected tests (all recorded functions targeted)')
+    changes = load_rows('changes')
+    line_chart(changes, 'changed_count', 'selected_recorded_time', 'changed_runtime',
+               'Recorded runtime by target-set size', 'Number of sampled target functions',
+               'Recorded runtime retained (%)', percent=True)
+    line_chart(changes, 'changed_count', 'selected_test_count', 'changed_tests',
+               'Tests selected as the target set grows', 'Number of sampled target functions', 'Selected tests')
+    line_chart(load_rows('cost_skew'), 'sigma', 'selected_recorded_time', 'cost_skew',
+               'Synthetic experiment: unequal test runtimes', 'Lognormal runtime spread (sigma)',
+               'Modeled runtime retained (%)', percent=True)
+    line_chart(load_rows('scale'), 'test_count', 'selection_time_median', 'scaling',
+               'Synthetic experiment: selection overhead', 'Number of tests (log scale)',
+               'Selection time (seconds, log scale)', logarithmic=True)
+    quality = load_rows('quality')
+    overlap = [row for row in quality if row['family'] == 'overlap']
+    line_chart(overlap, 'value', 'cost_ratio', 'overlap_cost', 'Overlap: runtime relative to exact optimum',
+               'Tests covering each target function', 'Cost / optimal cost (log)', ratio=True)
+    line_chart(overlap, 'value', 'count_ratio', 'overlap_count', 'Overlap: test count relative to exact optimum',
+               'Tests covering each target function', 'Count / optimal count (log)', ratio=True)
+    line_chart([row for row in quality if row['family'] == 'cost_skew'], 'value', 'cost_ratio',
+               'quality_skew', 'Cost variation: runtime relative to exact optimum',
+               'Lognormal runtime spread (sigma)', 'Cost / optimal cost (log)', ratio=True)
+    rows = load_rows('adversarial')
+    figure, axes = plt.subplots(1, 2, figsize=(6.4, 2.7), layout='constrained')
 
-def fig_costskew():
-    rows = load("costskew")
-    algs = ["greedy", "greedy-unweighted", "cheapest-first", "reverse-delete", "primal-dual+prune", "local-search"]
-    fig, ax = plt.subplots(figsize=(5.2, 3.4))
-    line_by(rows, "sigma", "ratio", algs, ax)
-    ax.set_xlabel("cost skew σ (test times ~ lognormal(0, σ))")
-    ax.set_ylabel("mean cost / OPT")
-    ax.set_title("Unequal test costs: ignoring cost gets worse fast", loc="left")
-    ax.legend(fontsize=7, ncol=2)
-    save(fig, "costskew")
-
-
-def fig_adversarial():
-    rows = load("adversarial")
-    fig, axes = plt.subplots(1, 3, figsize=(11, 3.2))
-    for ax, fam, algs, title, xl in [
-        (axes[0], "greedy_trap", ["greedy", "local-search", "primal-dual+prune"], "Greedy trap: ratio = H(n)", "n"),
-        (axes[1], "primal_dual_trap", ["primal-dual", "primal-dual+prune", "greedy"], "Pricing trap: ratio = f", "f"),
-        (axes[2], "reverse_delete_trap", ["reverse-delete", "greedy"], "Reverse-delete trap: ratio = n/2", "n"),
+    for axis, family, _title, xlabel in [
+        (axes[0], 'weighted_trap', 'Weighted greedy counterexample', 'Number of target functions'),
+        (axes[1], 'unweighted_trap', 'Unweighted greedy counterexample', 'Cost of the broad test'),
     ]:
-        rs = [r for r in rows if r["family"] == fam]
-        line_by(rs, "n", "ratio", algs, ax)
-        xs = sorted({float(r["n"]) for r in rs})
-        bound = {float(r["n"]): float(r["bound"]) for r in rs}
-        ax.plot(xs, [bound[x] for x in xs], color=INK2, linestyle="--", linewidth=1, label="theoretical bound")
-        if fam != "primal_dual_trap":
-            ax.set_xscale("log", base=2)
-        if fam == "reverse_delete_trap":
-            ax.set_yscale("log", base=2)
-        ax.set_title(title, loc="left")
-        ax.set_xlabel(xl)
-        ax.legend(fontsize=7)
-    axes[0].set_ylabel("cost / OPT")
-    save(fig, "adversarial")
+
+        for algorithm in ['weighted_set_cover', 'unweighted_set_cover', 'reverse_delete']:
+            subset = sorted([row for row in rows if row['family'] == family and row['algorithm'] == algorithm],
+                            key=lambda row: float(row['value']))
+            label, color, marker = STYLES[algorithm]
+            axis.plot([float(row['value']) for row in subset], [float(row['cost_ratio']) for row in subset],
+                      label=label, color=color, marker=marker, markerfacecolor='white',
+                      markersize=4, linewidth=0.9, linestyle='-' if algorithm == 'weighted_set_cover' else '--')
+        axis.axhline(1, color='#222222', linestyle=':', linewidth=0.8)
+        axis.text(0.04, 0.92, '(a)' if family == 'weighted_trap' else '(b)', transform=axis.transAxes)
+        axis.set_xlabel(xlabel)
+        axis.set_ylabel('Cost / optimal cost')
+    handles, labels = axes[0].get_legend_handles_labels()
+    figure.legend(handles, labels, loc='outside upper center', ncol=3, fontsize=9)
+    save_figure(figure, 'adversarial')
+    print('Saved eleven figures as PNG and PDF to results/figures/')
 
 
-def fig_scale_m():
-    rows = load("scale_m")
-    algs = ["greedy", "primal-dual", "reverse-delete", "lp-round", "local-search", "ilp", "auto"]
-    fig, ax = plt.subplots(figsize=(5.6, 3.6))
-    line_by(rows, "m", "seconds", algs, ax)
-    ax.set_xscale("log")
-    ax.set_yscale("log")
-    ax.set_xlabel("number of tests m (k = 60 changed functions, f ≈ m/100)")
-    ax.set_ylabel("selection time (s)")
-    ax.set_title("Selection overhead vs. suite size", loc="left")
-    ax.legend(fontsize=7, ncol=2)
-    save(fig, "scale_m")
-
-
-def fig_scale_k():
-    rows = load("scale_k")
-    fig, ax = plt.subplots(figsize=(5.6, 3.6))
-    line_by(rows, "k", "seconds", ["astar-noh", "astar", "kernel+astar", "bnb", "ilp"], ax, agg=max)
-    ax.set_yscale("log")
-    ax.set_xlabel("changed functions k (m = k tests, each function in 3 tests)")
-    ax.set_ylabel("worst time over seeds (s)")
-    ax.set_title("Exact solvers vs. number of changed functions", loc="left")
-    ax.legend(fontsize=7)
-    save(fig, "scale_k")
-
-
-def fig_kernel():
-    rows = load("kernel")
-    xs = sorted({int(r["n_changed"]) for r in rows})
-
-    def mean(col, x):
-        return statistics.mean(float(r[col]) for r in rows if int(r["n_changed"]) == x)
-
-    fig, ax = plt.subplots(figsize=(5.4, 3.4))
-    ax.plot(xs, [mean("relevant", x) for x in xs], color="#999999", marker="o", label="tests touching the change")
-    ax.plot(xs, [mean("kernel_tests", x) for x in xs], color=INK, marker="s", label="tests left in kernel")
-    ax.plot(xs, [mean("forced", x) for x in xs], color=INK2, marker="D", linestyle="--", label="tests forced (R2)")
-    ax.set_xscale("log")
-    ax.set_yscale("log")
-    ax.set_xticks(xs, [str(x) for x in xs])
-    ax.set_xlabel("changed functions in the commit")
-    ax.set_ylabel("number of tests (log)")
-    ax.set_title("Reductions shrink the instance by 1-2 orders of magnitude", loc="left")
-    ax.legend(fontsize=7)
-    save(fig, "kernel")
-
-    fig, ax = plt.subplots(figsize=(5.4, 3.2))
-    ax.plot(xs, [mean("full_cost", x) for x in xs], color="#999999", marker="o", label="full suite")
-    ax.plot(xs, [mean("safe_cost", x) for x in xs], color=INK2, marker="s", label="all tests touching the change")
-    ax.plot(xs, [mean("opt_cost", x) for x in xs], color=INK, marker="D", label="optimal selection")
-    ax.set_xscale("log")
-    ax.set_yscale("log")
-    ax.set_xticks(xs, [str(x) for x in xs])
-    ax.set_xlabel("changed functions in the commit")
-    ax.set_ylabel("test time (s, log)")
-    ax.set_title("CI time: optimal selection vs. common practice", loc="left")
-    ax.legend(fontsize=7)
-    save(fig, "savings")
-
-
-def fig_budget():
-    rows = load("budget")
-    k = int(rows[0]["k"])
-    fig, ax = plt.subplots(figsize=(5.6, 3.6))
-    g = sorted((float(r["budget"]), int(r["covered"])) for r in rows if r["method"] == "greedy-prefix")
-    ax.step(
-        [x for x, _ in g], [y / k * 100 for _, y in g], where="post", color="#257de0", label="greedy order (prefix)"
-    )
-    for method, st in [
-        ("ilp", dict(color=INK, marker="o", linestyle="-")),
-        ("budget-greedy", dict(color="#f47230", marker="s", linestyle="--")),
-        ("budget-enum2", dict(color="#00b894", marker="D", linestyle=":")),
-    ]:
-        pts = sorted((float(r["budget"]), int(r["covered"])) for r in rows if r["method"] == method)
-        ax.plot(
-            [x for x, _ in pts],
-            [y / k * 100 for _, y in pts],
-            label=method if method != "ilp" else "optimal (ILP)",
-            **st,
-        )
-    ax.set_xscale("log")
-    ax.set_xlabel("time budget (s, log)")
-    ax.set_ylabel("% of changed functions covered")
-    ax.set_title("Budgeted selection: coverage vs. CI time", loc="left")
-    ax.legend(fontsize=7)
-    save(fig, "budget")
-
-
-def fig_mutation():
-    if not (RES / "mutation.csv").exists():
-        return
-    rows = load("mutation")
-    strategies = list(dict.fromkeys(r["strategy"] for r in rows))
-    fig, ax = plt.subplots(figsize=(5.6, 3.6))
-    points: dict[tuple[float, float], list[str]] = {}
-    for s in strategies:
-        rs = [r for r in rows if r["strategy"] == s]
-        x = round(statistics.mean(float(r["time"]) for r in rs), 6)
-        y = round(100 * statistics.mean(float(r["detected"]) for r in rs), 3)
-        points.setdefault((x, y), []).append(s)
-    for (x, y), names in points.items():
-        ax.plot([x], [y], "o", color=INK, markersize=6)
-        ax.annotate(" = ".join(names), (x, y), textcoords="offset points", xytext=(6, -3), fontsize=7, color=INK)
-    ax.set_xscale("log")
-    ax.set_xlabel("mean test time per commit (s, log)")
-    ax.set_ylabel("% of killable mutants detected")
-    ax.set_title("Fault detection vs. test time (shopkit mutants)", loc="left")
-    ax.set_xlim(right=ax.get_xlim()[1] * 4)
-    save(fig, "mutation")
-
-
-if __name__ == "__main__":
-    for fn in [
-        fig_quality,
-        fig_overlap,
-        fig_costskew,
-        fig_adversarial,
-        fig_scale_m,
-        fig_scale_k,
-        fig_kernel,
-        fig_budget,
-        fig_mutation,
-    ]:
-        try:
-            fn()
-        except FileNotFoundError as e:
-            print(f"  skip {fn.__name__}: {e.filename} missing")
+if __name__ == '__main__':
+    render_figures()

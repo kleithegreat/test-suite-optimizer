@@ -1,0 +1,686 @@
+{
+ "tests": {
+  "tests/test_cart.py::test_cart_add_merges": {
+   "time": 0.001223,
+   "covers": [
+    "shopkit/orders.py::Cart.add",
+    "shopkit/orders.py::Cart.count"
+   ]
+  },
+  "tests/test_cart.py::test_cart_rejects_bad_qty": {
+   "time": 0.000439,
+   "covers": [
+    "shopkit/orders.py::Cart.add"
+   ]
+  },
+  "tests/test_cart.py::test_cart_remove": {
+   "time": 0.000349,
+   "covers": [
+    "shopkit/orders.py::Cart.add",
+    "shopkit/orders.py::Cart.count",
+    "shopkit/orders.py::Cart.remove"
+   ]
+  },
+  "tests/test_cart.py::test_price_cart_bulk_and_coupon": {
+   "time": 0.000373,
+   "covers": [
+    "shopkit/catalog.py::Catalog.__init__",
+    "shopkit/catalog.py::Catalog.add",
+    "shopkit/catalog.py::Catalog.get",
+    "shopkit/catalog.py::Product.is_taxable",
+    "shopkit/money.py::percent_of",
+    "shopkit/money.py::round_half_even",
+    "shopkit/orders.py::Cart.add",
+    "shopkit/orders.py::price_cart",
+    "shopkit/pricing.py::Coupon.__init__",
+    "shopkit/pricing.py::Coupon.applies",
+    "shopkit/pricing.py::Coupon.discount",
+    "shopkit/pricing.py::best_coupon",
+    "shopkit/pricing.py::bulk_discount",
+    "shopkit/pricing.py::tax_for"
+   ]
+  },
+  "tests/test_cart.py::test_price_cart_simple": {
+   "time": 0.000766,
+   "covers": [
+    "shopkit/catalog.py::Catalog.__init__",
+    "shopkit/catalog.py::Catalog.add",
+    "shopkit/catalog.py::Catalog.get",
+    "shopkit/catalog.py::Product.is_taxable",
+    "shopkit/money.py::percent_of",
+    "shopkit/money.py::round_half_even",
+    "shopkit/orders.py::Cart.add",
+    "shopkit/orders.py::price_cart",
+    "shopkit/pricing.py::best_coupon",
+    "shopkit/pricing.py::bulk_discount",
+    "shopkit/pricing.py::tax_for"
+   ]
+  },
+  "tests/test_cart.py::test_price_cart_untaxed_food": {
+   "time": 0.00037,
+   "covers": [
+    "shopkit/catalog.py::Catalog.__init__",
+    "shopkit/catalog.py::Catalog.add",
+    "shopkit/catalog.py::Catalog.get",
+    "shopkit/catalog.py::Product.is_taxable",
+    "shopkit/money.py::percent_of",
+    "shopkit/money.py::round_half_even",
+    "shopkit/orders.py::Cart.add",
+    "shopkit/orders.py::price_cart",
+    "shopkit/pricing.py::best_coupon",
+    "shopkit/pricing.py::bulk_discount",
+    "shopkit/pricing.py::tax_for"
+   ]
+  },
+  "tests/test_catalog.py::test_add_and_get": {
+   "time": 0.000517,
+   "covers": [
+    "shopkit/catalog.py::Catalog.__init__",
+    "shopkit/catalog.py::Catalog.__len__",
+    "shopkit/catalog.py::Catalog.add",
+    "shopkit/catalog.py::Catalog.get"
+   ]
+  },
+  "tests/test_catalog.py::test_by_category": {
+   "time": 0.000354,
+   "covers": [
+    "shopkit/catalog.py::Catalog.__init__",
+    "shopkit/catalog.py::Catalog.add",
+    "shopkit/catalog.py::Catalog.by_category"
+   ]
+  },
+  "tests/test_catalog.py::test_duplicate_sku": {
+   "time": 0.000359,
+   "covers": [
+    "shopkit/catalog.py::Catalog.__init__",
+    "shopkit/catalog.py::Catalog.add"
+   ]
+  },
+  "tests/test_catalog.py::test_is_taxable[books-False]": {
+   "time": 0.000392,
+   "covers": [
+    "shopkit/catalog.py::Product.is_taxable"
+   ]
+  },
+  "tests/test_catalog.py::test_is_taxable[food-False]": {
+   "time": 0.000433,
+   "covers": [
+    "shopkit/catalog.py::Product.is_taxable"
+   ]
+  },
+  "tests/test_catalog.py::test_is_taxable[home-True]": {
+   "time": 0.0004,
+   "covers": [
+    "shopkit/catalog.py::Product.is_taxable"
+   ]
+  },
+  "tests/test_catalog.py::test_negative_price": {
+   "time": 0.000295,
+   "covers": [
+    "shopkit/catalog.py::Catalog.__init__",
+    "shopkit/catalog.py::Catalog.add"
+   ]
+  },
+  "tests/test_catalog.py::test_price_range": {
+   "time": 0.000347,
+   "covers": [
+    "shopkit/catalog.py::Catalog.__init__",
+    "shopkit/catalog.py::Catalog.add",
+    "shopkit/catalog.py::Catalog.price_range"
+   ]
+  },
+  "tests/test_catalog.py::test_search_name": {
+   "time": 0.000329,
+   "covers": [
+    "shopkit/catalog.py::Catalog.__init__",
+    "shopkit/catalog.py::Catalog.add",
+    "shopkit/catalog.py::Catalog.search"
+   ]
+  },
+  "tests/test_catalog.py::test_search_tag": {
+   "time": 0.00048,
+   "covers": [
+    "shopkit/catalog.py::Catalog.__init__",
+    "shopkit/catalog.py::Catalog.add",
+    "shopkit/catalog.py::Catalog.search"
+   ]
+  },
+  "tests/test_checkout_integration.py::test_checkout_commits_stock": {
+   "time": 0.156371,
+   "covers": [
+    "shopkit/__init__.py::simulated_latency",
+    "shopkit/catalog.py::Catalog.__init__",
+    "shopkit/catalog.py::Catalog.add",
+    "shopkit/catalog.py::Catalog.get",
+    "shopkit/catalog.py::Product.is_taxable",
+    "shopkit/inventory.py::Inventory.__init__",
+    "shopkit/inventory.py::Inventory.available",
+    "shopkit/inventory.py::Inventory.commit",
+    "shopkit/inventory.py::Inventory.reserve",
+    "shopkit/inventory.py::Inventory.restock",
+    "shopkit/money.py::percent_of",
+    "shopkit/money.py::round_half_even",
+    "shopkit/orders.py::Cart.add",
+    "shopkit/orders.py::checkout",
+    "shopkit/orders.py::price_cart",
+    "shopkit/pricing.py::best_coupon",
+    "shopkit/pricing.py::bulk_discount",
+    "shopkit/pricing.py::tax_for"
+   ]
+  },
+  "tests/test_checkout_integration.py::test_checkout_rolls_back_on_bad_state": {
+   "time": 0.156991,
+   "covers": [
+    "shopkit/__init__.py::simulated_latency",
+    "shopkit/catalog.py::Catalog.__init__",
+    "shopkit/catalog.py::Catalog.add",
+    "shopkit/catalog.py::Catalog.get",
+    "shopkit/catalog.py::Product.is_taxable",
+    "shopkit/inventory.py::Inventory.__init__",
+    "shopkit/inventory.py::Inventory.available",
+    "shopkit/inventory.py::Inventory.release",
+    "shopkit/inventory.py::Inventory.reserve",
+    "shopkit/inventory.py::Inventory.restock",
+    "shopkit/orders.py::Cart.add",
+    "shopkit/orders.py::checkout",
+    "shopkit/orders.py::price_cart",
+    "shopkit/pricing.py::best_coupon",
+    "shopkit/pricing.py::bulk_discount",
+    "shopkit/pricing.py::tax_for"
+   ]
+  },
+  "tests/test_checkout_integration.py::test_checkout_rolls_back_on_out_of_stock": {
+   "time": 0.158305,
+   "covers": [
+    "shopkit/__init__.py::simulated_latency",
+    "shopkit/catalog.py::Catalog.__init__",
+    "shopkit/catalog.py::Catalog.add",
+    "shopkit/inventory.py::Inventory.__init__",
+    "shopkit/inventory.py::Inventory.available",
+    "shopkit/inventory.py::Inventory.release",
+    "shopkit/inventory.py::Inventory.reserve",
+    "shopkit/inventory.py::Inventory.restock",
+    "shopkit/orders.py::Cart.add",
+    "shopkit/orders.py::checkout"
+   ]
+  },
+  "tests/test_checkout_integration.py::test_checkout_with_coupons": {
+   "time": 0.154958,
+   "covers": [
+    "shopkit/__init__.py::simulated_latency",
+    "shopkit/catalog.py::Catalog.__init__",
+    "shopkit/catalog.py::Catalog.add",
+    "shopkit/catalog.py::Catalog.get",
+    "shopkit/catalog.py::Product.is_taxable",
+    "shopkit/inventory.py::Inventory.__init__",
+    "shopkit/inventory.py::Inventory.available",
+    "shopkit/inventory.py::Inventory.commit",
+    "shopkit/inventory.py::Inventory.reserve",
+    "shopkit/inventory.py::Inventory.restock",
+    "shopkit/money.py::percent_of",
+    "shopkit/money.py::round_half_even",
+    "shopkit/orders.py::Cart.add",
+    "shopkit/orders.py::checkout",
+    "shopkit/orders.py::price_cart",
+    "shopkit/pricing.py::Coupon.__init__",
+    "shopkit/pricing.py::Coupon.applies",
+    "shopkit/pricing.py::Coupon.discount",
+    "shopkit/pricing.py::best_coupon",
+    "shopkit/pricing.py::bulk_discount",
+    "shopkit/pricing.py::tax_for"
+   ]
+  },
+  "tests/test_checkout_integration.py::test_low_stock_after_orders": {
+   "time": 0.416943,
+   "covers": [
+    "shopkit/__init__.py::simulated_latency",
+    "shopkit/catalog.py::Catalog.__init__",
+    "shopkit/catalog.py::Catalog.add",
+    "shopkit/catalog.py::Catalog.get",
+    "shopkit/catalog.py::Product.is_taxable",
+    "shopkit/inventory.py::Inventory.__init__",
+    "shopkit/inventory.py::Inventory.available",
+    "shopkit/inventory.py::Inventory.commit",
+    "shopkit/inventory.py::Inventory.low_stock",
+    "shopkit/inventory.py::Inventory.reserve",
+    "shopkit/inventory.py::Inventory.restock",
+    "shopkit/money.py::percent_of",
+    "shopkit/money.py::round_half_even",
+    "shopkit/orders.py::Cart.add",
+    "shopkit/orders.py::checkout",
+    "shopkit/orders.py::price_cart",
+    "shopkit/pricing.py::best_coupon",
+    "shopkit/pricing.py::bulk_discount",
+    "shopkit/pricing.py::tax_for"
+   ]
+  },
+  "tests/test_checkout_integration.py::test_split_payment": {
+   "time": 0.209479,
+   "covers": [
+    "shopkit/__init__.py::simulated_latency",
+    "shopkit/catalog.py::Catalog.__init__",
+    "shopkit/catalog.py::Catalog.add",
+    "shopkit/catalog.py::Catalog.get",
+    "shopkit/catalog.py::Product.is_taxable",
+    "shopkit/inventory.py::Inventory.__init__",
+    "shopkit/inventory.py::Inventory.available",
+    "shopkit/inventory.py::Inventory.commit",
+    "shopkit/inventory.py::Inventory.reserve",
+    "shopkit/inventory.py::Inventory.restock",
+    "shopkit/money.py::allocate",
+    "shopkit/money.py::percent_of",
+    "shopkit/money.py::round_half_even",
+    "shopkit/orders.py::Cart.add",
+    "shopkit/orders.py::checkout",
+    "shopkit/orders.py::price_cart",
+    "shopkit/orders.py::split_payment",
+    "shopkit/pricing.py::best_coupon",
+    "shopkit/pricing.py::bulk_discount",
+    "shopkit/pricing.py::tax_for"
+   ]
+  },
+  "tests/test_inventory.py::test_commit": {
+   "time": 0.001378,
+   "covers": [
+    "shopkit/inventory.py::Inventory.__init__",
+    "shopkit/inventory.py::Inventory.available",
+    "shopkit/inventory.py::Inventory.commit",
+    "shopkit/inventory.py::Inventory.reserve",
+    "shopkit/inventory.py::Inventory.restock"
+   ]
+  },
+  "tests/test_inventory.py::test_commit_more_than_reserved": {
+   "time": 0.001266,
+   "covers": [
+    "shopkit/inventory.py::Inventory.__init__",
+    "shopkit/inventory.py::Inventory.available",
+    "shopkit/inventory.py::Inventory.commit",
+    "shopkit/inventory.py::Inventory.reserve",
+    "shopkit/inventory.py::Inventory.restock"
+   ]
+  },
+  "tests/test_inventory.py::test_low_stock": {
+   "time": 0.001179,
+   "covers": [
+    "shopkit/inventory.py::Inventory.__init__",
+    "shopkit/inventory.py::Inventory.available",
+    "shopkit/inventory.py::Inventory.low_stock",
+    "shopkit/inventory.py::Inventory.reserve",
+    "shopkit/inventory.py::Inventory.restock"
+   ]
+  },
+  "tests/test_inventory.py::test_release": {
+   "time": 0.002225,
+   "covers": [
+    "shopkit/inventory.py::Inventory.__init__",
+    "shopkit/inventory.py::Inventory.available",
+    "shopkit/inventory.py::Inventory.release",
+    "shopkit/inventory.py::Inventory.reserve",
+    "shopkit/inventory.py::Inventory.restock"
+   ]
+  },
+  "tests/test_inventory.py::test_reserve_out_of_stock": {
+   "time": 0.00233,
+   "covers": [
+    "shopkit/inventory.py::Inventory.__init__",
+    "shopkit/inventory.py::Inventory.available",
+    "shopkit/inventory.py::Inventory.reserve",
+    "shopkit/inventory.py::Inventory.restock"
+   ]
+  },
+  "tests/test_inventory.py::test_reserve_reduces_available": {
+   "time": 0.002998,
+   "covers": [
+    "shopkit/inventory.py::Inventory.__init__",
+    "shopkit/inventory.py::Inventory.available",
+    "shopkit/inventory.py::Inventory.reserve",
+    "shopkit/inventory.py::Inventory.restock"
+   ]
+  },
+  "tests/test_inventory.py::test_restock_and_available": {
+   "time": 0.004036,
+   "covers": [
+    "shopkit/inventory.py::Inventory.__init__",
+    "shopkit/inventory.py::Inventory.available",
+    "shopkit/inventory.py::Inventory.restock"
+   ]
+  },
+  "tests/test_inventory.py::test_restock_rejects_nonpositive": {
+   "time": 0.002274,
+   "covers": [
+    "shopkit/inventory.py::Inventory.__init__",
+    "shopkit/inventory.py::Inventory.restock"
+   ]
+  },
+  "tests/test_money.py::test_allocate_preserves_total": {
+   "time": 0.000673,
+   "covers": [
+    "shopkit/money.py::allocate"
+   ]
+  },
+  "tests/test_money.py::test_allocate_rejects_zero": {
+   "time": 0.000679,
+   "covers": [
+    "shopkit/money.py::allocate"
+   ]
+  },
+  "tests/test_money.py::test_allocate_weighted": {
+   "time": 0.000642,
+   "covers": [
+    "shopkit/money.py::allocate"
+   ]
+  },
+  "tests/test_money.py::test_format_cents": {
+   "time": 0.000914,
+   "covers": [
+    "shopkit/money.py::format_cents"
+   ]
+  },
+  "tests/test_money.py::test_percent_of": {
+   "time": 0.000673,
+   "covers": [
+    "shopkit/money.py::percent_of",
+    "shopkit/money.py::round_half_even"
+   ]
+  },
+  "tests/test_money.py::test_round_half_even[1-3-0]": {
+   "time": 0.000954,
+   "covers": [
+    "shopkit/money.py::round_half_even"
+   ]
+  },
+  "tests/test_money.py::test_round_half_even[10-4-2]": {
+   "time": 0.001059,
+   "covers": [
+    "shopkit/money.py::round_half_even"
+   ]
+  },
+  "tests/test_money.py::test_round_half_even[14-4-4]": {
+   "time": 0.000971,
+   "covers": [
+    "shopkit/money.py::round_half_even"
+   ]
+  },
+  "tests/test_money.py::test_round_half_even[2-3-1]": {
+   "time": 0.000948,
+   "covers": [
+    "shopkit/money.py::round_half_even"
+   ]
+  },
+  "tests/test_money.py::test_round_half_even[5-2-2]": {
+   "time": 0.0014,
+   "covers": [
+    "shopkit/money.py::round_half_even"
+   ]
+  },
+  "tests/test_money.py::test_round_half_even[7-2-4]": {
+   "time": 0.001273,
+   "covers": [
+    "shopkit/money.py::round_half_even"
+   ]
+  },
+  "tests/test_money.py::test_to_cents[-3.25--325]": {
+   "time": 0.001149,
+   "covers": [
+    "shopkit/money.py::to_cents"
+   ]
+  },
+  "tests/test_money.py::test_to_cents[.07-7]": {
+   "time": 0.00135,
+   "covers": [
+    "shopkit/money.py::to_cents"
+   ]
+  },
+  "tests/test_money.py::test_to_cents[0.5-50]": {
+   "time": 0.001502,
+   "covers": [
+    "shopkit/money.py::to_cents"
+   ]
+  },
+  "tests/test_money.py::test_to_cents[1,234.5-123450]": {
+   "time": 0.001812,
+   "covers": [
+    "shopkit/money.py::to_cents"
+   ]
+  },
+  "tests/test_money.py::test_to_cents[1.00-100]": {
+   "time": 0.00186,
+   "covers": [
+    "shopkit/money.py::to_cents"
+   ]
+  },
+  "tests/test_money.py::test_to_cents[12-1200]": {
+   "time": 0.001318,
+   "covers": [
+    "shopkit/money.py::to_cents"
+   ]
+  },
+  "tests/test_pricing.py::test_best_coupon": {
+   "time": 0.000626,
+   "covers": [
+    "shopkit/money.py::percent_of",
+    "shopkit/money.py::round_half_even",
+    "shopkit/pricing.py::Coupon.__init__",
+    "shopkit/pricing.py::Coupon.applies",
+    "shopkit/pricing.py::Coupon.discount",
+    "shopkit/pricing.py::best_coupon"
+   ]
+  },
+  "tests/test_pricing.py::test_bulk_discount[1-0]": {
+   "time": 0.001023,
+   "covers": [
+    "shopkit/pricing.py::bulk_discount"
+   ]
+  },
+  "tests/test_pricing.py::test_bulk_discount[10-50]": {
+   "time": 0.000766,
+   "covers": [
+    "shopkit/money.py::percent_of",
+    "shopkit/money.py::round_half_even",
+    "shopkit/pricing.py::bulk_discount"
+   ]
+  },
+  "tests/test_pricing.py::test_bulk_discount[49-245]": {
+   "time": 0.000778,
+   "covers": [
+    "shopkit/money.py::percent_of",
+    "shopkit/money.py::round_half_even",
+    "shopkit/pricing.py::bulk_discount"
+   ]
+  },
+  "tests/test_pricing.py::test_bulk_discount[50-500]": {
+   "time": 0.000757,
+   "covers": [
+    "shopkit/money.py::percent_of",
+    "shopkit/money.py::round_half_even",
+    "shopkit/pricing.py::bulk_discount"
+   ]
+  },
+  "tests/test_pricing.py::test_bulk_discount[9-0]": {
+   "time": 0.00089,
+   "covers": [
+    "shopkit/pricing.py::bulk_discount"
+   ]
+  },
+  "tests/test_pricing.py::test_coupon_fixed_and_minimum": {
+   "time": 0.000586,
+   "covers": [
+    "shopkit/money.py::percent_of",
+    "shopkit/money.py::round_half_even",
+    "shopkit/pricing.py::Coupon.__init__",
+    "shopkit/pricing.py::Coupon.applies",
+    "shopkit/pricing.py::Coupon.discount"
+   ]
+  },
+  "tests/test_pricing.py::test_coupon_never_exceeds_subtotal": {
+   "time": 0.00059,
+   "covers": [
+    "shopkit/money.py::percent_of",
+    "shopkit/money.py::round_half_even",
+    "shopkit/pricing.py::Coupon.__init__",
+    "shopkit/pricing.py::Coupon.applies",
+    "shopkit/pricing.py::Coupon.discount"
+   ]
+  },
+  "tests/test_pricing.py::test_coupon_percent": {
+   "time": 0.000601,
+   "covers": [
+    "shopkit/money.py::percent_of",
+    "shopkit/money.py::round_half_even",
+    "shopkit/pricing.py::Coupon.__init__",
+    "shopkit/pricing.py::Coupon.applies",
+    "shopkit/pricing.py::Coupon.discount"
+   ]
+  },
+  "tests/test_pricing.py::test_tax_for": {
+   "time": 0.000964,
+   "covers": [
+    "shopkit/money.py::percent_of",
+    "shopkit/money.py::round_half_even",
+    "shopkit/pricing.py::tax_for"
+   ]
+  },
+  "tests/test_pricing.py::test_tax_unknown_state": {
+   "time": 0.000871,
+   "covers": [
+    "shopkit/pricing.py::tax_for"
+   ]
+  },
+  "tests/test_storefront_e2e.py::test_bulk_order_and_split": {
+   "time": 0.814208,
+   "covers": [
+    "shopkit/__init__.py::simulated_latency",
+    "shopkit/catalog.py::Catalog.__init__",
+    "shopkit/catalog.py::Catalog.add",
+    "shopkit/catalog.py::Catalog.get",
+    "shopkit/catalog.py::Product.is_taxable",
+    "shopkit/inventory.py::Inventory.__init__",
+    "shopkit/inventory.py::Inventory.available",
+    "shopkit/inventory.py::Inventory.commit",
+    "shopkit/inventory.py::Inventory.reserve",
+    "shopkit/inventory.py::Inventory.restock",
+    "shopkit/money.py::allocate",
+    "shopkit/money.py::percent_of",
+    "shopkit/money.py::round_half_even",
+    "shopkit/orders.py::Cart.add",
+    "shopkit/orders.py::Cart.count",
+    "shopkit/orders.py::checkout",
+    "shopkit/orders.py::price_cart",
+    "shopkit/orders.py::split_payment",
+    "shopkit/pricing.py::best_coupon",
+    "shopkit/pricing.py::bulk_discount",
+    "shopkit/pricing.py::tax_for",
+    "shopkit/text.py::pluralize",
+    "shopkit/text.py::truncate"
+   ]
+  },
+  "tests/test_storefront_e2e.py::test_full_shopping_session": {
+   "time": 0.760959,
+   "covers": [
+    "shopkit/__init__.py::simulated_latency",
+    "shopkit/catalog.py::Catalog.__init__",
+    "shopkit/catalog.py::Catalog.add",
+    "shopkit/catalog.py::Catalog.get",
+    "shopkit/catalog.py::Catalog.search",
+    "shopkit/catalog.py::Product.is_taxable",
+    "shopkit/inventory.py::Inventory.__init__",
+    "shopkit/inventory.py::Inventory.available",
+    "shopkit/inventory.py::Inventory.commit",
+    "shopkit/inventory.py::Inventory.reserve",
+    "shopkit/inventory.py::Inventory.restock",
+    "shopkit/money.py::format_cents",
+    "shopkit/money.py::percent_of",
+    "shopkit/money.py::round_half_even",
+    "shopkit/money.py::to_cents",
+    "shopkit/orders.py::Cart.add",
+    "shopkit/orders.py::Receipt.render",
+    "shopkit/orders.py::checkout",
+    "shopkit/orders.py::price_cart",
+    "shopkit/pricing.py::Coupon.__init__",
+    "shopkit/pricing.py::Coupon.applies",
+    "shopkit/pricing.py::Coupon.discount",
+    "shopkit/pricing.py::best_coupon",
+    "shopkit/pricing.py::bulk_discount",
+    "shopkit/pricing.py::tax_for",
+    "shopkit/text.py::slugify"
+   ]
+  },
+  "tests/test_storefront_e2e.py::test_inventory_exhaustion_flow": {
+   "time": 1.067876,
+   "covers": [
+    "shopkit/__init__.py::simulated_latency",
+    "shopkit/catalog.py::Catalog.__init__",
+    "shopkit/catalog.py::Catalog.add",
+    "shopkit/catalog.py::Catalog.get",
+    "shopkit/catalog.py::Product.is_taxable",
+    "shopkit/inventory.py::Inventory.__init__",
+    "shopkit/inventory.py::Inventory.available",
+    "shopkit/inventory.py::Inventory.commit",
+    "shopkit/inventory.py::Inventory.low_stock",
+    "shopkit/inventory.py::Inventory.reserve",
+    "shopkit/inventory.py::Inventory.restock",
+    "shopkit/money.py::percent_of",
+    "shopkit/money.py::round_half_even",
+    "shopkit/orders.py::Cart.add",
+    "shopkit/orders.py::checkout",
+    "shopkit/orders.py::price_cart",
+    "shopkit/pricing.py::best_coupon",
+    "shopkit/pricing.py::bulk_discount",
+    "shopkit/pricing.py::tax_for"
+   ]
+  },
+  "tests/test_text.py::test_pluralize[berry-3-berries]": {
+   "time": 0.001687,
+   "covers": [
+    "shopkit/text.py::pluralize"
+   ]
+  },
+  "tests/test_text.py::test_pluralize[box-2-boxes]": {
+   "time": 0.001755,
+   "covers": [
+    "shopkit/text.py::pluralize"
+   ]
+  },
+  "tests/test_text.py::test_pluralize[brush-0-brushes]": {
+   "time": 0.001425,
+   "covers": [
+    "shopkit/text.py::pluralize"
+   ]
+  },
+  "tests/test_text.py::test_pluralize[day-2-days]": {
+   "time": 0.001686,
+   "covers": [
+    "shopkit/text.py::pluralize"
+   ]
+  },
+  "tests/test_text.py::test_pluralize[item-1-item]": {
+   "time": 0.002275,
+   "covers": [
+    "shopkit/text.py::pluralize"
+   ]
+  },
+  "tests/test_text.py::test_pluralize[item-2-items]": {
+   "time": 0.001823,
+   "covers": [
+    "shopkit/text.py::pluralize"
+   ]
+  },
+  "tests/test_text.py::test_slugify": {
+   "time": 0.003072,
+   "covers": [
+    "shopkit/text.py::slugify"
+   ]
+  },
+  "tests/test_text.py::test_truncate": {
+   "time": 0.000938,
+   "covers": [
+    "shopkit/text.py::truncate"
+   ]
+  }
+ },
+ "meta": {
+  "root": "/Users/chaithatvanasrisawasd/Desktop/regression-analysis/test-suite-optimizer/demo/shopkit",
+  "exitstatus": 0,
+  "collector": "rtso.collection.pytest_plugin"
+ }
+}

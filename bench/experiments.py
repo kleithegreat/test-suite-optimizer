@@ -1,339 +1,173 @@
-"""Empirical evaluation.  Writes CSVs to results/ (plots: bench/plots.py).
-
-    nix develop -c python bench/experiments.py            # all experiments
-    nix develop -c python bench/experiments.py quality    # one experiment
-    nix develop -c python bench/experiments.py --quick    # smaller sweep
-
-Experiments
-  quality     cost/OPT of every algorithm across instance families
-  overlap     effect of overlap (tests per function, f) on quality and kernel size
-  costskew    effect of unequal test costs (lognormal sigma)
-  adversarial worst-case families vs. the theoretical bounds
-  scale_m     selection overhead vs. number of tests m (k fixed)
-  scale_k     exact algorithms vs. number of changed functions k
-  kernel      reductions: kernel size and exact-solve speedup on codebase instances
-  budget      time-budget / coverage trade-off (Pareto frontier)
-"""
+"""Generate fresh evaluation data: uv run python -m bench.experiments."""
 
 from __future__ import annotations
 
 import csv
-import statistics
+import hashlib
+import json
+import math
+import os
+import platform
+import random
+import subprocess
 import sys
-import time
+from datetime import UTC, datetime
 from pathlib import Path
+from time import perf_counter
 
-from rtso import algorithms as A
-from rtso import generators as G
-from rtso.algorithms import budgeted as B
-from rtso.model import harmonic
-from rtso.optimize import solve_instance
-from rtso.reduce import reduce_instance
+from rtso.benchmark import benchmark_strategies
+from rtso.collection.runner import run_pytest_collection
+from rtso.coverage_table import CoverageTable
+from rtso.exact_dp import ExactTargetLimit
+from rtso.files import load_coverage_json
+from rtso.strategies import STRATEGIES
 
-OUT = Path(__file__).resolve().parents[1] / "results"
-QUICK = "--quick" in sys.argv
-SEEDS = range(4 if QUICK else 12)
-
-HEURISTICS = [
-    "safe",
-    "random",
-    "cheapest-first",
-    "greedy-unweighted",
-    "reverse-delete",
-    "greedy",
-    "greedy+prune",
-    "primal-dual",
-    "primal-dual+prune",
-    "lp-round",
-    "lp-randomized",
-    "local-search",
-]
+ROOT = Path(__file__).resolve().parents[1]
+RESULTS = ROOT / 'results'
 
 
-def write(name: str, rows: list[dict]) -> None:
-    OUT.mkdir(exist_ok=True)
-    path = OUT / f"{name}.csv"
-    with open(path, "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
-        w.writeheader()
-        w.writerows(rows)
-    print(f"  wrote {path.relative_to(OUT.parent)} ({len(rows)} rows)")
+def write_csv(name: str, rows: list[dict]) -> None:
+    with (RESULTS / f'{name}.csv').open('w', newline='') as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(dict.fromkeys(key for row in rows for key in row)))
+        writer.writeheader()
+        writer.writerows(rows)
 
 
-def timed(fn, *a, **kw):
-    t0 = time.perf_counter()
-    out = fn(*a, **kw)
-    return out, time.perf_counter() - t0
+def measure_strategies(table: CoverageTable, targets, **parameters) -> list[dict]:
+    report = benchmark_strategies(table, targets, repeat=10)
 
-
-def opt_of(inst) -> float:
-    sol = A.ilp(inst, time_limit=120)
-    assert sol.optimal
-    return sol.cost
-
-
-def BIG_CODEBASE(seed):
-    return G.codebase(n_modules=40, funcs_per_module=30, n_unit=2000, n_integration=300, n_e2e=20, seed=seed)
-
-
-def families():
-    for seed in SEEDS:
-        yield "uniform", seed, G.uniform(1000, 150, 0.02, seed=seed, costs="uniform")
-        yield "freq-f3", seed, G.frequency(1000, 200, 3, seed=seed, costs="uniform")
-        yield "freq-f10", seed, G.frequency(1000, 200, 10, seed=seed, costs="lognormal")
-        t = BIG_CODEBASE(seed)
-        yield "codebase", seed, t.restrict(G.codebase_change(t, 30, seed=seed))
-        yield "codebase-spread", seed, t.restrict(G.codebase_change(t, 150, localized=False, seed=seed))
-
-
-# ------------------------------------------------------------------ experiments
-def exp_quality():
+    if not report['complete']:
+        raise ValueError('Experiment contains uncovered targets')
     rows = []
-    for fam, seed, inst in families():
-        opt = opt_of(inst)
-        lp = A.lp_bound(inst)
-        for name in HEURISTICS:
-            sol, dt = timed(A.run, name, inst)
-            rows.append(
-                dict(
-                    family=fam,
-                    seed=seed,
-                    m=inst.m,
-                    k=inst.k,
-                    f=inst.frequency(),
-                    d=inst.max_set_size(),
-                    algorithm=name,
-                    cost=sol.cost,
-                    opt=opt,
-                    lp=lp,
-                    ratio=sol.cost / opt if opt else 1.0,
-                    lb=sol.lower_bound if sol.lower_bound is not None else "",
-                    n_tests=len(sol.selected),
-                    overhead_s=dt,
-                )
-            )
-    write("quality", rows)
+
+    for result in report['results']:
+        rows.append({**parameters, **{
+            key: value for key, value in result.items() if not isinstance(value, (list, dict))
+        }})
+
+    return rows
 
 
-def exp_overlap():
+def synthetic_table(test_count: int, function_count: int, overlap: int, sigma: float, seed: int) -> CoverageTable:
+    """Give each function exactly overlap covering tests; costs use a separate RNG."""
+    rng = random.Random(seed)
+    names = [f'test_{index:05d}' for index in range(test_count)]
+    coverage = {name: set() for name in names}
+
+    for index in range(function_count):
+
+        for test in rng.sample(names, overlap):
+            coverage[test].add(f'function_{index:03d}')
+    cost_rng = random.Random(seed + 10000)
+    costs = {name: math.exp(sigma * cost_rng.gauss(0, 1)) for name in names}
+
+    return CoverageTable.from_mapping(coverage, costs)
+
+
+def measure_actual_runs(
+    project: Path, table: CoverageTable, targets=None, repeat_count: int = 3, scenario: str = ''
+) -> list[dict]:
+    """Fresh pytest processes, no coverage tracing; selection is inside the timer."""
     rows = []
-    for f in [1, 2, 3, 5, 8, 12, 20, 30]:
-        for seed in SEEDS:
-            inst = G.frequency(200, 50, f, seed=seed, costs="uniform")
-            opt = opt_of(inst)
-            kern = reduce_instance(inst).stats
-            for name in ["greedy", "primal-dual", "primal-dual+prune", "lp-round", "reverse-delete", "local-search"]:
-                sol = A.run(name, inst)
-                rows.append(
-                    dict(
-                        f=f,
-                        seed=seed,
-                        algorithm=name,
-                        ratio=sol.cost / opt,
-                        kernel_tests=kern["kernel_tests"],
-                        kernel_elements=kern["kernel_elements"],
-                        forced=kern["forced"],
-                        gap_lb=sol.gap if sol.gap else "",
-                    )
-                )
-    write("overlap", rows)
+    names = list(STRATEGIES)
+    env = dict(os.environ, SHOPKIT_LATENCY_SCALE='1')
+    targets = table.functions if targets is None else frozenset(targets)
+    logs = RESULTS / 'logs' / scenario
+    logs.mkdir(parents=True, exist_ok=True)
+
+    for repeat in range(repeat_count):
+        # Rotate order to avoid always measuring one strategy first.
+        offset = repeat % len(names)
+        order = names[offset:] + names[:offset]
+
+        for name in order:
+            start = perf_counter()
+            try:
+                selection = STRATEGIES[name](table, targets)
+            except ExactTargetLimit as error:
+                rows.append({
+                    'algorithm': name, 'run': repeat + 1, 'status': 'skipped', 'skip_reason': str(error),
+                    'wall_time': None, 'selected_test_count': None, 'exit_code': None,
+                })
+                continue
+            command = [sys.executable, '-m', 'pytest', '-q', '--rootdir', str(project)]
+            # The baseline uses discovery, to represent an actual full-suite run.
+            command += ['tests'] if name == 'run_all' else list(selection.selected_tests)
+
+            if not selection.selected_tests or selection.uncovered_functions:
+                raise ValueError(f'Cannot execute incomplete or empty selection: {name}')
+            run = subprocess.run(command, cwd=project, env=env, capture_output=True, text=True)
+            elapsed = perf_counter() - start
+            (logs / f'{name}-{repeat + 1}.txt').write_text(run.stdout + run.stderr)
+
+            if run.returncode:
+                raise RuntimeError(f'{name} failed; see results/logs/')
+            rows.append({
+                'algorithm': name, 'run': repeat + 1, 'status': 'completed', 'skip_reason': None,
+                'wall_time': elapsed,
+                'selected_test_count': len(selection.selected_tests), 'exit_code': run.returncode,
+            })
+            print(f'Actual run {repeat + 1}: {name} {elapsed:.3f}s', flush=True)
+
+    return rows
 
 
-def exp_costskew():
-    rows = []
-    for sigma in [0.0, 0.25, 0.5, 1.0, 1.5, 2.0, 2.5]:
-        for seed in SEEDS:
-            inst = G.uniform(250, 40, 0.06, seed=seed, costs="lognormal", sigma=sigma)
-            opt = opt_of(inst)
-            for name in [
-                "greedy",
-                "greedy-unweighted",
-                "cheapest-first",
-                "reverse-delete",
-                "primal-dual+prune",
-                "local-search",
-            ]:
-                sol = A.run(name, inst)
-                rows.append(dict(sigma=sigma, seed=seed, algorithm=name, ratio=sol.cost / opt))
-    write("costskew", rows)
+def run_experiments() -> None:
+    RESULTS.mkdir(exist_ok=True)
+    project = ROOT / 'demo' / 'shopkit'
+    coverage_file = RESULTS / 'shopkit_coverage.json'
+    os.environ['SHOPKIT_LATENCY_SCALE'] = '1'
+
+    if run_pytest_collection(project, coverage_file, ['shopkit']) != 0:
+        raise RuntimeError('Baseline tests failed')
+    table = load_coverage_json(coverage_file)
+    write_csv('shopkit', measure_strategies(table, table.functions))
+    write_csv('actual_runs', measure_actual_runs(project, table))
+
+    changes = []
+    functions = sorted(table.functions)
+
+    for count in sorted({1, 3, 5, 10, 20, len(functions)}):
+
+        for seed in range(10):
+            targets = random.Random(seed).sample(functions, count)
+            changes.extend(measure_strategies(table, targets, changed_count=count, seed=seed))
+    write_csv('changes', changes)
+    print('Completed sampled change sets', flush=True)
+    skew = []
+
+    for sigma in [0, 0.5, 1, 1.5, 2]:
+
+        for seed in range(8):
+            synthetic = synthetic_table(200, 60, 8, sigma, seed)
+            targets = random.Random(seed + 20000).sample(sorted(synthetic.functions), 20)
+            skew.extend(measure_strategies(synthetic, targets, sigma=sigma, seed=seed))
+    write_csv('cost_skew', skew)
+    scale = []
+
+    for count in [100, 500, 1000, 5000, 10000]:
+
+        for seed in range(5):
+            synthetic = synthetic_table(count, 80, max(2, count // 20), 1, seed)
+            targets = random.Random(seed + 20000).sample(sorted(synthetic.functions), 20)
+            scale.extend(measure_strategies(synthetic, targets, test_count=count, seed=seed))
+    write_csv('scale', scale)
+    revision = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True, check=True)
+    inputs = [*ROOT.glob('src/rtso/**/*.py'), *ROOT.glob('demo/shopkit/**/*.py'), *ROOT.glob('bench/*.py')]
+    metadata = {
+        'generated_at': datetime.now(UTC).isoformat(), 'python': sys.version,
+        'platform': platform.platform(), 'git_head': revision.stdout.strip(),
+        'note': 'Working-tree source hashes identify the actual code, including uncommitted edits.',
+        'source_sha256': {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
+                          for path in sorted(inputs)},
+        'strategies': list(STRATEGIES), 'selector_repeats': 10, 'actual_repeats': 3,
+        'shopkit_tests': len(table.tests), 'shopkit_functions': len(table.functions),
+        'latency_scale': 1, 'change_seeds': 10, 'cost_skew_seeds': 8, 'scale_seeds': 5,
+        'synthetic_note': 'Synthetic costs are model inputs, not measured test runtimes.',
+    }
+    (RESULTS / 'metadata.json').write_text(json.dumps(metadata, indent=2) + '\n')
+    print('Saved experiment CSVs and metadata to results/', flush=True)
 
 
-def exp_adversarial():
-    rows = []
-    for n in [2, 4, 8, 16, 32, 64, 128, 256]:
-        inst = G.greedy_trap(n, eps=1e-6)
-        opt = 1 + 1e-6
-        for name in ["greedy", "greedy+prune", "local-search", "primal-dual+prune", "lp-round"]:
-            rows.append(
-                dict(family="greedy_trap", n=n, algorithm=name, ratio=A.run(name, inst).cost / opt, bound=harmonic(n))
-            )
-        inst = G.reverse_delete_trap(n)
-        for name in ["reverse-delete", "greedy"]:
-            rows.append(
-                dict(family="reverse_delete_trap", n=n, algorithm=name, ratio=A.run(name, inst).cost / 2.0, bound=n / 2)
-            )
-    for f in [2, 3, 4, 5]:
-        n = 4 if f <= 3 else 3
-        inst = G.primal_dual_trap(n, f)
-        for name in ["primal-dual", "primal-dual+prune", "greedy", "lp-round"]:
-            rows.append(dict(family="primal_dual_trap", n=f, algorithm=name, ratio=A.run(name, inst).cost / n, bound=f))
-    write("adversarial", rows)
-
-
-def exp_scale_m():
-    rows = []
-    ms = [100, 300, 1000, 3000, 10000] + ([] if QUICK else [30000])
-    for m in ms:
-        for seed in range(3):
-            inst = G.frequency(m, 60, max(3, m // 100), seed=seed, costs="lognormal")
-            for name in ["greedy", "primal-dual", "reverse-delete", "lp-round", "local-search", "ilp", "auto"]:
-                if name == "auto":
-                    (sel, *_), dt = timed(solve_instance, inst, "auto", certify=False)
-                    cost = inst.cost_of(sel)
-                else:
-                    sol, dt = timed(A.run, name, inst)
-                    cost = sol.cost
-                rows.append(dict(m=m, k=inst.k, nnz=inst.nnz(), seed=seed, algorithm=name, seconds=dt, cost=cost))
-            print(f"    m={m} seed={seed}")
-    write("scale_m", rows)
-
-
-def exp_scale_k():
-    """Hard family: m = k tests, every function covered by exactly 3 of them."""
-    rows = []
-    dead: set[str] = set()  # stop a solver once it fails (limits grow with k)
-    for k in [10, 20, 30, 40, 50, 60, 70, 80, 100, 120]:
-        for seed in range(3):
-            inst = G.frequency(k, k, 3, seed=seed, costs="uniform")
-            for name, fn in [
-                ("astar", lambda i: A.astar(i, max_states=2_000_000)),
-                ("astar-noh", lambda i: A.astar(i, max_states=2_000_000, heuristic=False)),
-                ("bnb", lambda i: A.branch_and_bound(i, time_limit=30)),
-                ("ilp", lambda i: A.ilp(i, time_limit=30)),
-                ("kernel+astar", lambda i: solve_instance(i, "astar", certify=False)),
-            ]:
-                if name in dead:
-                    continue
-                try:
-                    out, dt = timed(fn, inst)
-                    if isinstance(out, tuple):
-                        ok, work = out[2], ""
-                    else:
-                        ok, work = out.optimal, out.info.get("states", out.info.get("nodes", ""))
-                except A.ExactLimitExceeded:
-                    dt, ok, work = float("nan"), False, ""
-                if not ok:
-                    dead.add(name)
-                rows.append(dict(k=k, seed=seed, algorithm=name, seconds=dt, solved=ok, work=work))
-        print(f"    k={k}")
-    write("scale_k", rows)
-
-
-def exp_kernel():
-    rows = []
-    for n_changed in [5, 10, 25, 50, 100, 200]:
-        for seed in SEEDS:
-            t = BIG_CODEBASE(seed)
-            inst = t.restrict(G.codebase_change(t, n_changed, localized=n_changed <= 50, seed=seed))
-            k, dt_red = timed(reduce_instance, inst)
-            s = k.stats
-            _, dt_plain = timed(A.ilp, inst)
-            (sel, *_), dt_kern = timed(solve_instance, inst, "ilp", certify=False)
-            rows.append(
-                dict(
-                    n_changed=n_changed,
-                    seed=seed,
-                    m=inst.m,
-                    k=inst.k,
-                    relevant=sum(1 for x in inst.masks if x),
-                    kernel_tests=s["kernel_tests"],
-                    kernel_elements=s["kernel_elements"],
-                    forced=s["forced"],
-                    R2=s["R2"],
-                    R3=s["R3"],
-                    R4=s["R4"],
-                    reduce_s=dt_red,
-                    ilp_s=dt_plain,
-                    kernel_ilp_s=dt_kern,
-                    safe_cost=inst.cost_of(i for i, x in enumerate(inst.masks) if x),
-                    opt_cost=inst.cost_of(sel),
-                    full_cost=sum(inst.costs),
-                )
-            )
-    write("kernel", rows)
-
-
-def exp_budget():
-    rows = []
-    t = G.codebase(seed=7)
-    inst = t.restrict(G.codebase_change(t, 40, localized=False, seed=7))
-    opt = A.ilp(inst).cost
-    budgets = sorted({round(opt * x, 3) for x in [0.02, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]})
-    for b in budgets:
-        for method, fn in [
-            ("ilp", B.budget_ilp),
-            ("budget-greedy", B.budget_greedy),
-            ("budget-enum2", lambda i, bb: B.budget_enum(i, bb, seed_size=2)),
-        ]:
-            sol, dt = timed(fn, inst, b)
-            rows.append(
-                dict(
-                    source="codebase",
-                    budget=b,
-                    method=method,
-                    covered=sol.info["covered"],
-                    k=inst.k,
-                    cost=sol.cost,
-                    seconds=dt,
-                    opt_cover_cost=opt,
-                )
-            )
-    for spent, cov in B.greedy_curve(inst):
-        rows.append(
-            dict(
-                source="codebase",
-                budget=spent,
-                method="greedy-prefix",
-                covered=cov,
-                k=inst.k,
-                cost=spent,
-                seconds=0,
-                opt_cover_cost=opt,
-            )
-        )
-    write("budget", rows)
-
-
-EXPERIMENTS = {
-    "quality": exp_quality,
-    "overlap": exp_overlap,
-    "costskew": exp_costskew,
-    "adversarial": exp_adversarial,
-    "scale_m": exp_scale_m,
-    "scale_k": exp_scale_k,
-    "kernel": exp_kernel,
-    "budget": exp_budget,
-}
-
-
-def summarize_quality() -> None:
-    rows = list(csv.DictReader(open(OUT / "quality.csv")))
-    fams = sorted({r["family"] for r in rows})
-    print(f"\n{'algorithm':<20}" + "".join(f"{f:>17}" for f in fams))
-    for a in HEURISTICS:
-        cells = []
-        for f in fams:
-            rs = [float(r["ratio"]) for r in rows if r["family"] == f and r["algorithm"] == a]
-            cells.append(f"{statistics.mean(rs):>9.3f} / {max(rs):<5.2f}")
-        print(f"{a:<20}" + "".join(f"{c:>17}" for c in cells))
-
-
-if __name__ == "__main__":
-    names = [a for a in sys.argv[1:] if not a.startswith("--")] or list(EXPERIMENTS)
-    for n in names:
-        print(f"[{n}]")
-        t0 = time.perf_counter()
-        EXPERIMENTS[n]()
-        print(f"  {time.perf_counter() - t0:.1f}s")
-    if "quality" in names:
-        summarize_quality()
+if __name__ == '__main__':
+    run_experiments()
