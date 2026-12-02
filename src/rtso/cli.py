@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import argparse
 
-from .commands import collect_test_data, inspect_coverage, show_changed_functions
+from .commands import benchmark_tests, collect_test_data, inspect_coverage, select_tests, show_changed_functions
+from .strategies import STRATEGIES
 
 
 def build_argument_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Collect and inspect regression-test data. No selection algorithms yet."
+        description="Collect regression-test data, select tests, and benchmark selection."
     )
     commands = parser.add_subparsers(dest="command", required=True)
 
@@ -32,6 +33,25 @@ def build_argument_parser() -> argparse.ArgumentParser:
     inspect.add_argument("--changed", help="function list file or comma-separated names")
     inspect.add_argument("--json", action="store_true")
     inspect.set_defaults(func=inspect_coverage)
+
+    for name, handler, help_text in [
+        ("select", select_tests, "select tests using a registered strategy"),
+        ("benchmark", benchmark_tests, "compare all registered strategies using recorded runtimes"),
+    ]:
+        command = commands.add_parser(name, help=help_text)
+        command.add_argument("--coverage", "-c", required=True, help="saved JSON or coverage CSV")
+        command.add_argument("--times", help="runtime CSV when using coverage CSV")
+        command.add_argument(
+            "--changed", help="function list file or comma-separated names; default: all recorded functions"
+        )
+        command.add_argument("--json", action="store_true")
+        command.set_defaults(func=handler)
+
+        if name == "select":
+            command.add_argument("--strategy", choices=STRATEGIES, default="weighted_set_cover")
+
+        if name == "benchmark":
+            command.add_argument("--repeat", type=int, default=10, help="number of selector timing runs (default: 10)")
 
     return parser
 

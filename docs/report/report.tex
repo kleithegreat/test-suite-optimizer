@@ -1,0 +1,321 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{libertine}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\graphicspath{{../../results/figures/}}
+\input{results.tex}
+\hypersetup{hidelinks,pdftitle={RTSO: Comparing Regression Test Selection Strategies}}
+
+\title{\textbf{rtso}: Comparing Regression Test Selection Strategies\\
+\large CS 5820 Course Project}
+\author{}
+\date{Measurements: \ExperimentDate}
+
+\begin{document}
+\maketitle
+
+\section{Project overview}
+Regression testing checks whether code changes affect existing behavior.
+Executing the full suite can repeat tests unrelated to a particular change.
+RTSO evaluates whether coverage and runtime data from a previous execution can
+reduce the number and cost of tests selected for subsequent runs.
+
+RTSO first runs the full suite with pytest, a Python testing tool. For each test,
+it records the functions executed and the elapsed time. This \emph{function
+coverage} identifies executed functions without establishing whether all inputs
+or behaviors were checked. RTSO then selects tests for a supplied list of changed
+functions, obtained from Git or provided manually.
+
+\begin{center}
+\small
+Full test run $\longrightarrow$ saved coverage and runtimes\\[3pt]
+Saved data + changed functions $\longrightarrow$ selected tests
+\end{center}
+
+\subsection{Evaluation application: Shopkit}
+Shopkit is a small Python shopping application included in this repository. It
+has product catalogs, inventory, pricing, discounts, shopping carts, and checkout.
+Its \TestCount{} tests range from checking a single money calculation to testing
+several components together during checkout. The baseline run recorded coverage
+of \FunctionCount{} functions.
+
+Some integration tests include deliberate delays to simulate I/O latency,
+without accessing external databases or payment services. These delays remained
+enabled during evaluation to produce variation in test runtimes. Shopkit provides
+a controlled evaluation setting; it does not represent a production workload.
+
+\section{Selection strategies}
+A \emph{target} is a function that the selected tests are required to cover. These usually
+are changed functions; without a change list, RTSO targets all recorded functions.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}lp{3.85in}@{}}\toprule
+Strategy & Rule \\\midrule
+Run all & Select every test. \\
+All affected & Select every test with recorded coverage of a target function. \\
+Unweighted set cover & Repeatedly select the test covering the most remaining targets. \\
+Weighted set cover & Repeatedly select the test covering the most remaining targets per second of recorded runtime. \\
+Reverse-delete & Start with all affected tests; remove expensive tests when coverage is preserved. \\
+Exact DP & Find a minimum-runtime cover by solving cached target subsets (at most 16 targets). \\\bottomrule
+\end{tabular}
+\end{table}
+
+The comparison includes two baselines and three heuristics. Forward selection
+and reverse deletion pursue small covers through different decisions. Exact DP
+returns a minimum-runtime selection and is benchmarked alongside them. A separate
+reference also computes minimum test count; minimizing runtime need not minimize count.
+The README lists reproduction commands; data, logs, source hashes, and additional
+figures are saved in \texttt{results/}.
+
+\clearpage
+\section{Algorithm design and analysis}
+\textbf{Input and output.} There are $n$ tests. Test $i$ covers the recorded function
+set $C_i$ and has a finite, nonnegative runtime $c_i$. The requested target set is
+$U$, with $k=|U|$. Return selected tests $A$ covering every target that appears in
+some $C_i$, and report any targets no test covers. The weighted objective is
+$\sum_{i\in A}c_i$; the unweighted objective is $|A|$. These use saved measurements.
+\emph{Wall time} is stopwatch time for a new run, including selection, pytest
+startup, setup, tests, teardown, and waiting. It can differ from the saved cost.
+
+\subsection{Forward greedy: build a selection}
+\textbf{Algorithm.} Maintain $R$, the targets still needing coverage. The gain of
+a test is the number of functions it covers in $R$. Weighted greedy maximizes
+gain per second; unweighted greedy maximizes gain alone.
+\begin{quote}\small\ttfamily
+A = empty selection; R = U\\
+while R is nonempty:\\
+\hspace*{1em}compute gain[i] = size of intersection(C[i], R)\\
+\hspace*{1em}if every gain is zero: stop\\
+\hspace*{1em}choose a positive-gain test with the best score\\
+\hspace*{1em}add it to A; remove its covered functions from R\\
+return A and the uncovered targets R
+\end{quote}
+A useful zero-cost test has infinite weighted score. Weighted ties prefer greater
+gain, then lower cost, then test ID; unweighted ties use test ID.
+
+\textbf{Correctness.} The loop invariant is that $R$ contains exactly the targets
+not covered by $A$. Initially $A$ is empty and $R=U$, so it holds. Adding a test
+and removing precisely its covered targets preserves it. Each iteration removes
+at least one target; a selected test cannot be chosen again because its gain is
+now zero. Thus there are at most $\min(n,k)$ selections. At termination, either
+$R$ is empty or every test has zero gain. In the latter case, no test covers any
+function in $R$. The algorithm therefore covers every coverable target and reports
+exactly the missing ones. This proves coverage and termination, not optimality.
+
+\textbf{Complexity.} With expected constant-time hash lookups, a round scans $n$
+tests and computes intersections taking at most $O(k)$ each. For positive $n,k$,
+at most $\min(n,k)$ successful rounds and one final scan give
+$O(nk\min(n,k))$ time. Extra memory is $O(n+k)$ for the targets, intersections,
+and selection. Input storage is excluded from all space bounds below.
+
+\subsection{Reverse-delete: reduce a selection}
+\textbf{Algorithm.} Start with every affected test. Let $D_i=C_i\cap U$, and let
+\texttt{count[f]} be the number of currently selected tests covering target $f$.
+\begin{quote}\small\ttfamily
+A = all tests whose D[i] is nonempty\\
+count[f] = number of tests in A covering f\\
+visit tests in A from highest cost to lowest (ties: test ID):\\
+\hspace*{1em}if count[f] $>$ 1 for every f in D[i]:\\
+\hspace*{2em}remove test i from A\\
+\hspace*{2em}decrease count[f] by 1 for every f in D[i]\\
+return A and targets with no recorded covering test
+\end{quote}
+\textbf{Correctness.} Initially every coverable target has positive count. The
+invariant is that counts equal the number of selected covering tests and remain
+positive for those targets. A removal is allowed only when all affected counts
+are at least two; decrementing them preserves the invariant. Keeping a test changes
+nothing. The finite pass therefore terminates with coverage preserved. Moreover,
+every retained test had a target with count one when considered. Later removals
+cannot provide another covering test. Each retained test is consequently still
+necessary: removing it alone would lose coverage. This is \emph{inclusion-minimality},
+not a claim that no different, cheaper selection exists.
+
+\textbf{Example.} A covers $\{f,g\}$ for 4 seconds; B covers $f$ for 2 seconds;
+C covers $g$ for 3 seconds. Reverse-delete removes A first, since B and C still
+cover both targets. It must then keep B and C, costing 5 seconds. A alone would
+cost 4 seconds. The deletion is safe for coverage but worsens the final cost.
+
+\textbf{Complexity.} Constructing the target intersections takes $O(nk)$ time.
+Sorting costs $O(n\log n)$. If $L=\sum_i|D_i|\leq nk$, initializing, checking,
+and updating counts together take $O(n+L)$: each entry is visited only a constant
+number of times. Total time is $O(nk+n\log n)$ and extra memory is $O(n+k+L)$.
+
+\clearpage
+\subsection{Exact DP: compare all relevant choices}
+\textbf{State.} First report targets absent from the table. For the remaining,
+coverable targets, let $F(R)$ be the minimum cost of covering the subset $R$.
+The base case is $F(\emptyset)=0$. For nonempty $R$, choose one function
+$f\in R$ and consider every test covering it:
+\[
+F(R)=\min_{i:\,f\in C_i}\bigl(c_i+F(R\setminus C_i)\bigr).
+\]
+The chosen function is the first one in the sorted target order. Equal-cost
+choices are resolved by test ID. The state is stored as a bitmask: one bit for
+each remaining function. For example, removing a test's covered bits produces
+the next state without constructing a new Python set.
+
+\begin{quote}\small\ttfamily
+solve(R):\\
+\hspace*{1em}if R is empty: return 0\\
+\hspace*{1em}if R is cached: return its saved cost\\
+\hspace*{1em}choose the first function f in R\\
+\hspace*{1em}try cost[i] + solve(R minus C[i]) for every test covering f\\
+\hspace*{1em}save the minimum cost and the test attaining it\\
+\hspace*{1em}return the saved cost
+\end{quote}
+Start with all coverable targets. To reconstruct the selected test IDs, repeatedly
+follow the saved choice and remove its covered targets until the state is empty.
+The reference for minimum test count uses the same recurrence with every cost set
+to one; the CLI strategy \texttt{exact\_dp} minimizes recorded runtime.
+
+\textbf{Correctness by induction on $|R|$.} An empty set needs no tests and costs
+zero, so the base case is correct. Assume all smaller states have correct answers.
+Every valid cover of nonempty $R$ includes a test $i$ covering the chosen $f$.
+After taking $i$, its other tests cover $R\setminus C_i$, a strictly smaller state.
+The algorithm tries this choice, and the induction hypothesis gives the cheapest
+completion. Conversely, each candidate consists of a test covering $f$ plus a
+valid cover of all targets it leaves behind, so it covers $R$. A previously chosen
+test cannot be selected again: all functions it covers have already been removed.
+Taking the minimum therefore yields exactly the optimum, and following the saved
+choices reconstructs a selection with that cost. This also proves termination,
+since every recursive call removes at least $f$.
+
+\textbf{Example.} A covers $\{f,g\}$ for 5 seconds; B covers $f$ for 2 seconds;
+C covers $g$ for 2 seconds. Choosing $f$ as the next target gives two candidates:
+A costs $5+F(\emptyset)=5$, while B costs $2+F(\{g\})=4$. DP chooses B and C.
+Unlike greedy, it compares the cheapest completions before committing.
+
+\textbf{Complexity.} At most $2^k$ subsets can occur. Each cached state examines
+at most $n$ candidates. Let $E$ count all recorded test--function entries.
+Including coverage validation and mask preparation, time is
+$O(E+nk+n2^k)$ and extra memory is $O(E+nk+2^k)$, assuming masks fit in one
+machine word. Saved choices add only one test index per cached state. The
+implementation caps requested targets at 16: this allows up to 65,536 states,
+whereas 37 targets permit over 137 billion. This is an engineering cutoff,
+not a mathematical restriction. Larger benchmark cases explicitly skip DP.
+
+\subsection{Approximation guarantees and their limits}
+For weighted greedy, the cost is at most $H_k$ times the optimum, where
+$H_k=1+1/2+\cdots+1/k\leq1+\ln k$ for $k\geq1$~\cite{chvatal}.
+Here the optimum covers the targets that actually have recorded coverage.
+To justify the bound, suppose $r$ such targets remain and the optimal cost is OPT.
+Some test in an optimal cover has cost per newly covered target at most OPT$/r$;
+otherwise the optimal tests could not collectively cover those targets at cost OPT.
+Greedy chooses a ratio at least this good. Charge each selected test's cost equally
+to its newly covered targets. If one step covers several targets, its per-target
+charge is bounded by the corresponding successive terms of the harmonic sum.
+Summing all charges gives at most OPT$\cdot H_k$. Useful zero-cost tests are
+handled first; the argument applies to what remains. The implementation uses
+floating-point arithmetic to evaluate scores.
+
+Unweighted greedy has the same guarantee for \emph{test count}, not runtime.
+For four targets, it may choose a 64-second broad test over four one-second tests:
+optimal count, but 16 times the minimum runtime. Weighted greedy is not always
+optimal either: individual tests costing $1/k,1/(k-1),\ldots,1$ and one broad
+test costing 1.001 produce a ratio close to $H_k$~\cite{chvatal}.
+Reverse-delete has no such logarithmic guarantee. With $k\geq2$ one-second
+individual tests and a broad test costing 1.01, it removes the broad test first
+and pays $k$ instead of 1.01. Its ratio $k/1.01$ grows linearly. These examples
+separate coverage preservation, approximation, and exact optimization.
+
+\clearpage
+\section{Shopkit evaluation}
+\subsection{Single-function change}
+We treated \texttt{shopkit/money.py::allocate} as the only changed function.
+This is a hypothetical change target; the application source was not modified.
+After collecting fresh coverage, we ran each selected suite \SmallRepeats{}
+times in separate pytest processes. Strategy order rotated so that each
+strategy occupied every position twice. All \SmallTotalRuns{} runs passed.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.90\linewidth]{small_change.pdf}
+\caption{Selection and execution for a single target. Hollow markers show
+median wall time, small points show individual runs, and whiskers show the
+minimum and maximum. Timing includes selection and pytest startup, but excludes
+initial coverage collection.}
+\end{figure}
+
+Run all executed \SmallFullCount{} tests in \SmallFullTime{} seconds (median).
+All affected selected \SmallAffectedCount{} tests and took \SmallAffectedTime{}
+seconds, showing the benefit of excluding unrelated tests. Both set-cover
+strategies selected one test: unweighted took \SmallUnweightedTime{} seconds,
+while weighted took \SmallWeightedTime{} seconds. Reverse-delete also selected
+one test, taking \SmallReverseTime{} seconds; exact DP selected one test and
+took \SmallExactTime{} seconds.
+
+With one target, all covering tests tie under the unweighted rule. Its
+node-ID tie-break selected an integration test; weighted selected a faster
+money unit test. The difference here reflects runtime-aware selection, not a
+smaller test count. Neither choice establishes equivalent fault detection.
+
+\subsection{Effect of target-set size}
+We sampled 1, 3, 5, 10, 20, and all \FunctionCount{} functions as targets, with
+ten fixed seeds at each size. These are hypothetical changes, not real commits.
+For one target, all affected retained \AffectedSingle\% of recorded runtime on
+average; weighted greedy retained \WeightedSingle\%.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.72\linewidth]{changed_runtime.pdf}
+\caption{Estimated runtime retained as more functions become targets. Lines
+show means and whiskers show the range across ten samples. Unlike the
+figure above, this uses saved runtimes rather than new test executions. DP is
+skipped at 20 and 37 targets; its curve ends at 10.}
+\end{figure}
+
+\clearpage
+\section{Selection quality}
+Synthetic tables have 60 tests and 12 targets. We vary overlap (1--32 tests per
+function) and runtime spread, using 12 seeds per setting and \QualityInstances{}
+unique cases. Exact minimum cost and count are computed separately; the solvers
+are checked against exhaustive enumeration on eight small seeded instances.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+& \multicolumn{3}{c}{Runtime / minimum runtime} & Count / minimum count & Select (ms) \\
+Strategy & Median & Mean & Maximum & Mean & Median \\\midrule
+\QualityRows
+\bottomrule
+\end{tabular}
+\caption{A ratio of 1 means optimal for that objective. A ratio of 2 means
+twice the cost or count. Results cover \QualityInstances{} cases. Selection timing
+includes reconstruction; DP optimizes cost, so its count ratio can exceed 1.}
+\end{table}
+
+Weighted greedy attained minimum runtime in \WeightedOptimal{} cases;
+reverse-delete did so in \ReverseOptimal{}. Their mean cost ratios were
+\WeightedMeanRatio{} and \ReverseMeanRatio{}, respectively. Exact DP provides
+optimal cost but incurs higher selection overhead on these instances.
+Unweighted greedy approached minimum count, but its worst runtime ratio was
+\UnweightedMaxCost{}. These observations do not replace worst-case guarantees.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.70\linewidth]{overlap_cost.pdf}
+\caption{Runtime relative to the exact minimum as coverage overlap increases.
+Lines show means and whiskers show ranges over 12 seeds. The vertical axis is
+logarithmic: each labeled step is a tenfold increase. The dotted line is optimal.}
+\end{figure}
+
+When each target has only one covering test, every affected test is necessary.
+More overlap creates alternatives that runtime-aware algorithms can exploit.
+At the highest runtime spread, weighted and unweighted greedy had mean cost
+ratios of \WeightedSkewRatio{} and \UnweightedSkewRatio{}, respectively.
+
+\subsection{Overhead and limitations}
+At 10,000 tests and 20 targets, weighted greedy, unweighted greedy, and
+reverse-delete averaged \WeightedOverhead{}, \UnweightedOverhead{}, and
+\ReverseOverhead{}\,ms for selection (five seeds, ten repetitions).
+DP is skipped above 16 targets; Table~1 reports its timing for 12 targets.
+Recorded coverage cannot distinguish different inputs or assertions. An omitted
+test may detect a regression even when the selected tests pass. We did not measure
+failure recall; one demo application with simulated delays limits generalization.
+
+
+\begin{thebibliography}{9}
+\bibitem{chvatal}
+V. Chv\'atal, ``A Greedy Heuristic for the Set-Covering Problem,''
+\emph{Mathematics of Operations Research}, 4(3), 233--235, 1979.
+\href{https://doi.org/10.1287/moor.4.3.233}{doi:10.1287/moor.4.3.233}.
+\end{thebibliography}
+\end{document}

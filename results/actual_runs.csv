@@ -1,0 +1,19 @@
+algorithm,run,status,skip_reason,wall_time,selected_test_count,exit_code
+run_all,1,completed,,4.102547124988632,69,0
+weighted_set_cover,1,completed,,1.160560832999181,17,0
+unweighted_set_cover,1,completed,,2.3288702499994542,8,0
+all_affected,1,completed,,4.094487374997698,69,0
+reverse_delete,1,completed,,1.1417593749938533,10,0
+exact_dp,1,skipped,exact_dp supports at most 16 requested targets; received 37,,,
+weighted_set_cover,2,completed,,1.1390573749959003,17,0
+unweighted_set_cover,2,completed,,2.3150014580169227,8,0
+all_affected,2,completed,,4.102584083011607,69,0
+reverse_delete,2,completed,,1.154612541984534,10,0
+exact_dp,2,skipped,exact_dp supports at most 16 requested targets; received 37,,,
+run_all,2,completed,,4.088013000000501,69,0
+unweighted_set_cover,3,completed,,2.308099499990931,8,0
+all_affected,3,completed,,4.0959197920165025,69,0
+reverse_delete,3,completed,,1.144886875001248,10,0
+exact_dp,3,skipped,exact_dp supports at most 16 requested targets; received 37,,,
+run_all,3,completed,,4.101138291996904,69,0
+weighted_set_cover,3,completed,,1.1403902499878313,17,0

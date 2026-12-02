@@ -1,0 +1,7 @@
+target,algorithm,status,skip_reason,runtime_basis,repeat,full_test_count,selected_test_count,target_function_count,covered_target_count,complete,full_recorded_time,selected_recorded_time,recorded_time_saved,recorded_time_saved_percent,selection_time_median,estimated_selected_time_with_overhead
+shopkit/money.py::allocate,run_all,completed,,recorded_per_test_times,10,69,69,1,1,True,3.96831,3.96831,0.0,0.0,6.000016583129764e-06,3.968316000016583
+shopkit/money.py::allocate,weighted_set_cover,completed,,recorded_per_test_times,10,69,1,1,1,True,3.96831,0.000645,3.9676649999999998,99.98374622950324,7.437003660015762e-06,0.0006524370036600157
+shopkit/money.py::allocate,unweighted_set_cover,completed,,recorded_per_test_times,10,69,1,1,1,True,3.96831,0.211688,3.7566219999999997,94.66553772260735,6.874994141981006e-06,0.21169487499414197
+shopkit/money.py::allocate,all_affected,completed,,recorded_per_test_times,10,69,5,1,1,True,3.96831,1.0246629999999999,2.943647,74.17885699453923,1.0541494702920318e-05,1.0246735414947028
+shopkit/money.py::allocate,reverse_delete,completed,,recorded_per_test_times,10,69,1,1,1,True,3.96831,0.000645,3.9676649999999998,99.98374622950324,1.4395496691577137e-05,0.0006593954966915771
+shopkit/money.py::allocate,exact_dp,completed,,recorded_per_test_times,10,69,1,1,1,True,3.96831,0.000645,3.9676649999999998,99.98374622950324,3.297948569525033e-05,0.0006779794856952503

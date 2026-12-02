@@ -1,7 +1,4 @@
-"""Recorded test IDs, execution times in seconds, and covered function names.
-
-This is input data only. Test-selection algorithms have not been implemented.
-"""
+"""Recorded test IDs, execution times in seconds, and covered function names."""
 
 from __future__ import annotations
 

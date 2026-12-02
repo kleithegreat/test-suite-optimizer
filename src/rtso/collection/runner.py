@@ -25,6 +25,8 @@ def run_pytest_collection(
         "-q", # quiet
         "-p", # using plugin in next line
         "rtso.collection.pytest_plugin",
+        "--rootdir",
+        str(project),
         "--rtso-out",
         str(out),
         "--rtso-root",

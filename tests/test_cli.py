@@ -45,8 +45,66 @@ def test_inspect_text_report(tmp_path, capsys, changed):
     assert capsys.readouterr().out == expected
 
 
-def test_help_has_only_foundation_commands(capsys):
+def test_help_lists_commands(capsys):
     with pytest.raises(SystemExit) as error:
         main(['--help'])
     assert error.value.code == 0
-    assert '{collect,changed,inspect}' in capsys.readouterr().out
+    assert '{collect,changed,inspect,select,benchmark}' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize('command', ['select', 'benchmark'])
+def test_selection_commands(tmp_path, capsys, command):
+    path = tmp_path / 'coverage.json'
+    changes = tmp_path / 'changed.txt'
+    changes.write_text('f\n')
+    save_coverage_json(CoverageTable.from_mapping({'a': {'f'}, 'b': {'g'}}, {'a': 1, 'b': 2}), path)
+    args = [command, '-c', str(path), '--json']
+
+    def read_selection():
+        report = json.loads(capsys.readouterr().out)
+
+        if command == 'benchmark':
+            assert [result['algorithm'] for result in report['results']] == [
+                'run_all', 'weighted_set_cover', 'unweighted_set_cover', 'all_affected', 'reverse_delete', 'exact_dp',
+            ]
+            assert report['results'][0]['selected_tests'] == ['a', 'b']
+            return report['results'][1]
+
+        return report
+    assert main(args) == 0
+    assert read_selection()['selected_tests'] == ['a', 'b']
+    assert main([*args, '--changed', str(changes)]) == 0
+    assert read_selection()['selected_tests'] == ['a']
+    assert main([*args, '--changed', 'missing']) == 1
+    report = read_selection()
+    assert report['uncovered_functions'] == ['missing']
+    assert not report['complete']
+    changes.write_text('')
+    assert main([*args, '--changed', str(changes)]) == 0
+    assert read_selection()['selected_tests'] == []
+
+
+def test_select_csv_and_plain_output(tmp_path, capsys):
+    coverage = tmp_path / 'coverage.csv'
+    times = tmp_path / 'times.csv'
+    coverage.write_text('test,function\na,f\nb,f\n')
+    times.write_text('test,time\na,1\nb,2\n')
+    assert main(['select', '-c', str(coverage), '--times', str(times), '--changed', 'f,missing']) == 1
+    output = capsys.readouterr()
+    assert output.out == 'a\n'
+    assert output.err == 'No recorded coverage: missing\n'
+
+
+def test_benchmark_plain_output_and_invalid_repeat(tmp_path, capsys):
+    path = tmp_path / 'coverage.json'
+    save_coverage_json(CoverageTable.from_mapping({'a': {'f'}}, {'a': 1}), path)
+    assert main(['benchmark', '-c', str(path), '--repeat', '2']) == 0
+    output = capsys.readouterr().out
+    assert 'tests are not rerun' in output
+    assert 'Full suite: 1 tests' in output
+    assert 'run_all' in output and 'weighted_set_cover' in output
+    assert 'Median selection time over 2 runs per strategy' in output
+    with pytest.raises(SystemExit) as error:
+        main(['benchmark', '-c', str(path), '--repeat', '0'])
+    assert error.value.code == 1
+    assert 'repeat must be at least 1' in capsys.readouterr().err

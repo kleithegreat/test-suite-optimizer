@@ -1,186 +1,163 @@
-# Regression Test Suite Optimizer (rtso)
+# Regression Test Suite Optimizer (RTSO)
 
-A starting point for our CS5820 project. The tool records which functions each
-pytest test executes and how long it takes. It can also identify changed Python
-functions using Git.
+RTSO records which Python functions each pytest test covers and how long it takes.
+It uses that data to select tests and compare six selection strategies.
 
-**There are no test-selection algorithms yet.** We will design and implement
-those from scratch. The current tool collects and inspects their future inputs.
+## Quick start
 
-## Setup
-
-Use uv with Python 3.12 (selected by `.python-version`). From this repository:
+Use uv and run these commands from the repository root:
 
 ```bash
 uv sync --locked
+uv run rtso collect demo/shopkit -s shopkit
+uv run rtso benchmark -c coverage.json
+```
+
+`collect` runs the Shopkit demo tests and saves coverage and runtimes to
+`coverage.json`. `-s` specifies the source directory inside the demo project.
+`-c` specifies the saved coverage file.
+
+`benchmark` compares all six strategies using the saved data. It reports test
+counts, function coverage, estimated runtime savings, and selection overhead.
+**It does not rerun the tests.**
+
+## Strategies
+
+| Strategy | How it selects tests |
+| --- | --- |
+| `run_all` | Keep every test. |
+| `all_affected` | Keep every test covering at least one target function. |
+| `unweighted_set_cover` | Repeatedly pick the test covering the most remaining target functions. |
+| `weighted_set_cover` | Repeatedly pick the test covering the most remaining target functions per second. |
+| `reverse_delete` | Start with affected tests; remove expensive tests if target coverage remains complete. |
+| `exact_dp` | Find a minimum-runtime cover using subset dynamic programming (up to 16 targets). |
+
+The set-cover strategies are greedy approximations, not guaranteed optimal solutions.
+Reverse-delete maintains coverage counts and considers tests from highest cost
+to lowest, breaking ties by test ID. Its result is inclusion-minimal: no selected
+test can be removed by itself. It is not necessarily minimum-cost and does not
+share weighted greedy's logarithmic approximation guarantee. The report gives
+correctness arguments, implementation complexity, and counterexamples.
+
+Exact DP reconstructs an optimal selection and is timed like every other strategy.
+Its objective is recorded runtime, not minimum test count. Benchmarks explicitly
+skip it above 16 unique requested targets; this is a practical limit on its
+exponential state space, not a mathematical limit. Direct selection above the
+limit reports an error. Skipped JSON rows have `status: skipped` and null metrics;
+`complete` at the report level refers to strategies that actually ran.
+
+Without `--changed`, the target is all recorded functions.
+
+## Select tests
+
+Print the test IDs selected by weighted set cover:
+
+```bash
+uv run rtso select -c coverage.json
+```
+
+To use another strategy:
+
+```bash
+uv run rtso select -c coverage.json --strategy reverse_delete
+```
+
+`select` prints IDs; it does not execute tests.
+
+## Focus on changed functions
+
+After collecting a passing baseline and editing the demo application:
+
+```bash
+uv run rtso changed --root demo/shopkit > changed.txt
+uv run rtso benchmark -c coverage.json --changed changed.txt
+uv run rtso select -c coverage.json --changed changed.txt --strategy all_affected
+```
+
+By default, `changed` compares uncommitted changes against `HEAD`. To compare
+committed changes on your branch against `main`:
+
+```bash
+uv run rtso changed main..HEAD --root demo/shopkit > changed.txt
+```
+
+Use the same project directory for collection and change detection. Only tracked
+Python function changes are reported. If the changed list is empty, all strategies
+except `run_all` select no tests.
+
+## Other commands
+
+```bash
+uv run rtso inspect -c coverage.json
+uv run rtso benchmark -c coverage.json --json
 uv run rtso --help
 ```
 
-uv installs the project and development dependencies into `.venv/`.
-Run commands with `uv run`; no shell activation is needed.
-Dependencies are declared in `pyproject.toml` and pinned in `uv.lock`.
-Commit both files when changing dependencies. Use `uv add PACKAGE` for runtime
-dependencies or `uv add --dev PACKAGE` for development tools.
+Unknown target functions are reported as uncovered; selection and benchmarking
+return exit code 1 when a strategy cannot cover every target. Coverage reflects a
+past run: covering a function does not guarantee detecting every bug, and recorded
+runtimes are estimates of future execution time.
 
-## Try the workflow
+## Code layout
 
-Run these commands from the repository root after setup.
+- `src/rtso/cli.py`: command-line entry point.
+- `src/rtso/commands.py`: command handlers.
+- `src/rtso/collection/`: pytest recording and Git change detection.
+- `src/rtso/strategies.py`: strategy registry and run-all baseline.
+- `src/rtso/all_affected.py`, `weighted_set_cover.py`, `unweighted_set_cover.py`, `reverse_delete.py`, `exact_dp.py`: selectors.
+- `src/rtso/benchmark.py`: comparison of every registered strategy.
+- `src/rtso/coverage_table.py`, `selection_result.py`: data classes.
+- `src/rtso/files.py`, `reports.py`: file handling and inspection reports.
+- `demo/shopkit/`: sample application and its tests.
+- `tests/`: tests for RTSO itself.
 
-### 1. Run the demo tests
+To add a strategy, write a function accepting `(table, targets)` and returning a
+`SelectionResult`, then register it in `STRATEGIES`. Benchmarking includes it
+automatically, and `select --strategy` makes it available for selection.
 
-Shopkit is a small shopping library with catalog, inventory, pricing, and order
-functions. Its 69 pytest cases include focused unit tests and broader workflows.
+## Graphs and report
 
-```bash
-(cd demo/shopkit && uv run python -m pytest tests)
-```
+The current evaluation is in [docs/report/report.pdf](docs/report/report.pdf).
+Graphs are in `results/figures/`; raw CSVs and run metadata are in `results/`.
+It compares all six strategies on Shopkit and controlled synthetic datasets.
+The main execution comparison targets only `shopkit/money.py::allocate`, so
+all affected can exclude unrelated tests. Actual runs and runtime estimates
+are labeled separately.
 
-Some broader tests use `time.sleep()` to simulate slow I/O. They do not connect
-to a real database, server, or browser. To skip these delays during development:
+The editable LaTeX source is `docs/report/report.tex`, styled like the report on
+`main`. Building it requires `pdflatex` and the packages listed in its preamble
+(including Libertine and booktabs).
 
-```bash
-(cd demo/shopkit && SHOPKIT_LATENCY_SCALE=0 uv run python -m pytest tests)
-```
-
-Leave delays enabled when collecting a demonstration of cheap and expensive tests.
-
-### 2. Record coverage and runtime
-
-```bash
-uv run rtso collect demo/shopkit --source shopkit --output coverage.json
-```
-
-This runs the suite with our pytest plugin. For each test it records:
-
-- The pytest test ID.
-- Runtime in seconds, including setup, test execution, and teardown.
-- Functions whose body lines executed during that test.
-
-A failed collection run returns pytest's nonzero exit code. It may still write
-data, so check that tests pass before using a collection as a baseline.
-
-### 3. Inspect the saved data
+To regenerate everything:
 
 ```bash
-uv run rtso inspect --coverage coverage.json
-uv run rtso inspect --coverage coverage.json --json
+uv sync --locked --group report
+uv run --group report python -m bench.experiments
+uv run --group report python -m bench.quality
+uv run --group report python -m bench.small_change
+uv run --group report python -m bench.plots
+uv run --group report python -m bench.report
 ```
 
-You can also check whether particular functions have any recorded coverage:
+The experiment command collects fresh coverage and runs each selected Shopkit
+suite three times. It also measures sampled changes, unequal costs, and larger
+synthetic suites. `bench.small_change` collects fresh coverage and runs each
+strategy twelve times for the single-function scenario, rotating execution order.
+It supplies a hypothetical changed function without modifying the source.
+`bench.quality` adds exact-reference comparisons on small
+cases, overlap experiments, and constructed greedy counterexamples. The exact
+cost-only solver remains an evaluation reference; `exact_dp` also reconstructs
+and benchmarks a minimum-runtime selection.
+Report dependencies are kept in the optional `report` group.
 
-```bash
-uv run rtso inspect -c coverage.json --changed 'shopkit/money.py::allocate,shopkit/money.py::missing'
-```
-
-Inspection lists all tests; it does not select an optimized subset.
-
-### 4. Identify changed functions
-
-After editing a tracked Shopkit function:
-
-```bash
-uv run rtso changed --root demo/shopkit
-```
-
-This compares the working tree with `HEAD`. To compare two commits instead:
-
-```bash
-uv run rtso changed HEAD~1..HEAD --root demo/shopkit
-```
-
-Use the same project root for collection and change detection so function IDs
-match. Git detection considers tracked Python changes, not untracked files;
-module-level changes are currently excluded. A manual changed-function list is
-also valid input for the future optimizer.
-
-## Architecture and reading order
-
-```text
-Application + pytest tests --> collector --> coverage.json
-Git diff + Python source -----------------> changed function names
-
-Those two inputs will feed our future selection algorithm.
-```
-
-| Location | Responsibility |
-| --- | --- |
-| `demo/shopkit/shopkit/` | Demo application code |
-| `demo/shopkit/tests/` | Tests of the demo application |
-| `src/rtso/cli.py` | Define command arguments and dispatch commands |
-| `src/rtso/commands.py` | Coordinate collection, change detection, and inspection |
-| `src/rtso/reports.py` | Build inspection summaries and format terminal output |
-| `src/rtso/collection/runner.py` | Launch pytest in the target project |
-| `src/rtso/collection/pytest_plugin.py` | Hook into pytest to record coverage and test runtimes |
-| `src/rtso/collection/coverage.py` | Convert recorded line coverage into functions covered per test |
-| `src/rtso/collection/line_index.py` | `LineIndex`: map source lines to function names |
-| `src/rtso/collection/function_span.py` | `FunctionSpan`: represent and parse function boundaries |
-| `src/rtso/collection/git_changes.py` | Map Git diff lines to changed functions |
-| `src/rtso/coverage_table.py` | Store and validate test IDs, runtimes, and covered functions |
-| `src/rtso/files.py` | Read/write JSON and CSV data; read changed-function lists |
-| `tests/` | Tests of RTSO itself (separate from the demo application's tests) |
-
-Start with `cli.py` for the entry point and available arguments, then `commands.py`
-for what each command does. Collection runs through `collection/runner.py`
-and `collection/pytest_plugin.py`; inspection uses `files.py` and
-`reports.py`. `coverage_table.py` defines the shared data structure.
-
-The `demo/` directory contains a sample application and its test suite to try
-RTSO against; see [demo/README.md](demo/README.md). It is not part of the RTSO library.
-
-The command names (`collect`, `changed`, `inspect`) and coverage JSON structure
-are unchanged. For direct pytest integration, the plugin module is now
-`rtso.collection.pytest_plugin`.
-
-## Data format
-
-```json
-{
-  "tests": {
-    "tests/test_money.py::test_allocate_weighted": {
-      "time": 0.001,
-      "covers": ["shopkit/money.py::allocate"]
-    }
-  }
-}
-```
-
-The numbers above are illustrative. Function IDs use `relative/path.py::name`.
-CSV input is also supported: coverage rows use `test,function`; a separate
-runtime file uses `test,time` (pass it with `inspect --times`).
-
-## Run the tool's tests
+## Development
 
 ```bash
 uv run python -m pytest
-uv run ruff check src tests demo
+uv run ruff check src tests demo bench
 ```
 
-The tests cover file formats, source parsing, Git changes, command output, and
-actual collection runs. The collection test also runs all 69 Shopkit cases.
-
-## What we build next
-
-Implement a selector that accepts the coverage table and changed-function names
-and returns selected test IDs. Keep function names and ordinary sets initially;
-there is no need for bitmasks, automatic solver routing, or preprocessing yet.
-
-Then compare the full-suite cost, selected-suite cost, and selection overhead.
-Selection and execution should stay separate: selected IDs can be passed to
-`uv run python -m pytest` inside the target project.
-
-Coverage is a snapshot and must be refreshed when appropriate. Executing a
-function does not guarantee detecting every bug. Summed recorded runtimes are
-estimates, not a promise about a later run's elapsed time.
-
-## Code style
-
-Keep imports at the top of each Python file, after its docstring. Add a blank
-line before every `if`, `for`, `while`, and `return` statement, including the
-first statement in a block, except that a `return` directly after a function
-header needs no blank line. Returns following other code still require one.
-`elif` and `else` stay attached to their branches;
-comprehensions and conditional expressions are not affected.
-
-`uv run ruff check src tests demo` runs Ruff across the tool, tests, and demo. Ruff enforces
-imports at the top of the file. The blank-line preferences above are a coding
-convention, not enforced by Ruff.
+Dependencies live in `pyproject.toml` and are pinned in `uv.lock`. Keep imports at
+the top of files. Leave a blank line before `if`, `for`, `while`, and `return`
+statements, except a `return` directly after a function header. Keep `elif` and
+`else` attached to their branches. These spacing rules do not apply to comprehensions.
