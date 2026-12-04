@@ -25,11 +25,35 @@
 \newcommand{\SmallExactTime}{0.105}
 \newcommand{\SmallExactCount}{1}
 \newcommand{\SmallTotalRuns}{72}
+\newcommand{\SmallWallSavings}{97.0}
+\newcommand{\SmallExactWallSavings}{97.4}
+\newcommand{\SmallAffectedWallSavings}{70.7}
+\newcommand{\SmallWeightedRecordedMs}{0.645}
+\newcommand{\SmallUnweightedRecorded}{0.212}
+\newcommand{\SmallAffectedRecorded}{1.025}
+\newcommand{\FullRecorded}{3.963}
+\newcommand{\WeightedRecorded}{0.986}
+\newcommand{\UnweightedRecorded}{2.151}
+\newcommand{\ReverseRecorded}{0.978}
+\newcommand{\ReverseCount}{10}
+\newcommand{\ReverseTime}{1.145}
+\newcommand{\ReverseTimeSaved}{72.1}
+\newcommand{\UnweightedTimeSaved}{43.6}
 \newcommand{\AffectedSingle}{59.7}
 \newcommand{\WeightedSingle}{1.9}
+\newcommand{\AffectedThree}{89.5}
+\newcommand{\AffectedFive}{97.2}
+\newcommand{\WeightedTen}{7.1}
+\newcommand{\ReverseTen}{6.3}
+\newcommand{\ExactTen}{6.3}
+\newcommand{\WeightedFullPct}{24.9}
+\newcommand{\ReverseFullPct}{24.7}
+\newcommand{\UnweightedFullPct}{54.3}
 \newcommand{\WeightedOverhead}{15.65}
 \newcommand{\UnweightedOverhead}{6.89}
 \newcommand{\ReverseOverhead}{8.98}
+\newcommand{\RunAllOverhead}{0.86}
+\newcommand{\AffectedOverhead}{2.21}
 \newcommand{\ReverseMeanRatio}{1.094}
 \newcommand{\ReverseMaxRatio}{1.750}
 \newcommand{\ReverseOptimal}{64}
@@ -39,6 +63,11 @@
 \newcommand{\WeightedOptimal}{66}
 \newcommand{\UnweightedMeanCount}{1.044}
 \newcommand{\UnweightedMaxCost}{776.2}
+\newcommand{\WeightedEqualCostRatio}{1.083}
+\newcommand{\ReverseEqualCostRatio}{1.512}
+\newcommand{\ReverseSkewRatio}{1.01}
+\newcommand{\UnweightedOverlapMax}{7.66}
+\newcommand{\ExactOverheadTwelve}{0.350}
 \newcommand{\WeightedSkewRatio}{1.10}
 \newcommand{\UnweightedSkewRatio}{92.26}
 \newcommand{\ResultRows}{
@@ -48,11 +77,27 @@ Unweighted set cover & 8 & 2.151 & 2.315 \\
 Weighted set cover & 17 & 0.986 & 1.140 \\
 Reverse-delete & 10 & 0.978 & 1.145 \\
 }
+\newcommand{\FullShopkitRows}{
+Run all & 69 & 3.963 & 4.101 & -- \\
+All affected & 69 & 3.963 & 4.096 & 0.1\% \\
+Unweighted set cover & 8 & 2.151 & 2.315 & 43.6\% \\
+\rowcolor{accenttint}\textbf{Weighted set cover} & 17 & 0.986 & 1.140 & 72.2\% \\
+Reverse-delete & 10 & 0.978 & 1.145 & 72.1\% \\
+Exact DP & \multicolumn{4}{c}{\emph{skipped ($k = 37 > 16$)}} \\
+}
 \newcommand{\QualityRows}{
 Run all & 40.338 & 136.991 & 1644.208 & 14.793 & 0.002 \\
 All affected & 26.916 & 107.998 & 1229.117 & 12.032 & 0.007 \\
 Unweighted set cover & 2.308 & 13.626 & 776.224 & 1.044 & 0.030 \\
 Weighted set cover & 1.000 & 1.055 & 1.435 & 1.348 & 0.045 \\
+Reverse-delete & 1.000 & 1.094 & 1.750 & 1.391 & 0.043 \\
+Exact DP & 1.000 & 1.000 & 1.000 & 1.200 & 0.350 \\
+}
+\newcommand{\QualityRowsStyled}{
+Run all & 40.338 & 136.991 & 1644.208 & 14.793 & 0.002 \\
+All affected & 26.916 & 107.998 & 1229.117 & 12.032 & 0.007 \\
+Unweighted set cover & 2.308 & 13.626 & 776.224 & 1.044 & 0.030 \\
+\rowcolor{accenttint}\textbf{Weighted set cover} & 1.000 & 1.055 & 1.435 & 1.348 & 0.045 \\
 Reverse-delete & 1.000 & 1.094 & 1.750 & 1.391 & 0.043 \\
 Exact DP & 1.000 & 1.000 & 1.000 & 1.200 & 0.350 \\
 }

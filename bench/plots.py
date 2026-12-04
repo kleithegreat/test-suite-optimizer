@@ -21,13 +21,14 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / 'results'
 FIGURES = RESULTS / 'figures'
 STYLES = {
-    'run_all': ('Run all', '#555555', 's'),
-    'all_affected': ('All affected', '#9c6544', 'D'),
-    'unweighted_set_cover': ('Unweighted set cover', '#497b70', '^'),
-    'weighted_set_cover': ('Weighted set cover', '#345e85', 'o'),
-    'reverse_delete': ('Reverse-delete', '#785b85', 'v'),
-    'exact_dp': ('Exact DP', '#202020', 'P'),
+    'run_all': ('Run all', '#5A626A', 's'),
+    'all_affected': ('All affected', '#B06A3B', 'D'),
+    'unweighted_set_cover': ('Unweighted set cover', '#B83A2D', '^'),
+    'weighted_set_cover': ('Weighted set cover', '#1F6E6A', 'o'),
+    'reverse_delete': ('Reverse-delete', '#6B538C', 'v'),
+    'exact_dp': ('Exact DP', '#1A1D21', 'P'),
 }
+LINESTYLES = ['--', '-.', ':', '-', (0, (3, 1, 1, 1)), (0, (1, 1))]
 
 
 def load_rows(name: str) -> list[dict]:
@@ -66,8 +67,9 @@ def bar_chart(rows: list[dict], metric: str, name: str, title: str, xlabel: str,
 
 
 def line_chart(rows: list[dict], x: str, metric: str, name: str, title: str, xlabel: str, ylabel: str,
-               percent=False, logarithmic=False, ratio=False) -> None:
-    figure, axis = plt.subplots(figsize=(6.4, 2.65), layout='constrained')
+               percent=False, logarithmic=False, ratio=False, figsize=(6.4, 2.45), legend_cols=3,
+               note: tuple[float, float, str] | None = None) -> None:
+    figure, axis = plt.subplots(figsize=figsize, layout='constrained')
 
     for series, (algorithm, (label, color, marker)) in enumerate(STYLES.items()):
         points = defaultdict(list)
@@ -87,9 +89,8 @@ def line_chart(rows: list[dict], x: str, metric: str, name: str, title: str, xla
         errors = [[center - min(points[value]) for center, value in zip(centers, xs)],
                   [max(points[value]) - center for center, value in zip(centers, xs)]]
         axis.errorbar(xs, centers, yerr=errors, label=label, color=color, marker=marker,
-                      markerfacecolor='white', markersize=4, markeredgewidth=0.8, linewidth=0.9,
-                      linestyle=['--', '-.', ':', '-', (0, (3, 1, 1, 1)), (0, (1, 1))][series],
-                      elinewidth=0.5, capsize=2)
+                      markerfacecolor='white', markersize=4, markeredgewidth=0.9, linewidth=1.0,
+                      linestyle=LINESTYLES[series], elinewidth=0.6, capsize=2)
     axis.set_xlabel(xlabel)
     axis.set_ylabel(ylabel)
 
@@ -102,7 +103,14 @@ def line_chart(rows: list[dict], x: str, metric: str, name: str, title: str, xla
         axis.set_yscale('log')
     elif not ratio:
         axis.set_ylim(bottom=0)
-    axis.legend(ncol=2, loc='lower center', bbox_to_anchor=(0.5, 1.01), columnspacing=2, handlelength=2.5)
+
+    if note is not None:
+        nx, ny, text = note
+        axis.annotate(text, xy=(nx, ny), xytext=(nx + 1.0, ny + 44),
+                      fontsize=8, color='#333333',
+                      bbox={'boxstyle': 'round,pad=0.25', 'facecolor': 'white', 'edgecolor': '#cccccc', 'lw': 0.5},
+                      arrowprops={'arrowstyle': '->', 'color': '#555555', 'lw': 0.7})
+    axis.legend(ncol=legend_cols, loc='lower center', bbox_to_anchor=(0.5, 1.01), columnspacing=1.5, handlelength=2.3)
     save_figure(figure, name)
 
 
@@ -110,8 +118,9 @@ def small_change_figure() -> None:
     rows = load_rows('small_change_runs')
     selected = {row['algorithm']: int(row['selected_test_count']) for row in rows}
     names = [name for name in STYLES if any(row['algorithm'] == name for row in rows)]
-    figure, axes = plt.subplots(1, 2, figsize=(6.4, 2.05), sharey=True, layout='constrained',
-                                gridspec_kw={'width_ratios': [1, 1.35]})
+    figure, axes = plt.subplots(1, 2, figsize=(6.4, 2.00), sharey=True, layout='constrained',
+                                gridspec_kw={'width_ratios': [1, 1.45]})
+    max_wall = max(float(row['wall_time']) for row in rows)
 
     for index, name in enumerate(names):
         label, color, marker = STYLES[name]
@@ -119,24 +128,60 @@ def small_change_figure() -> None:
         center = median(values)
         axes[0].plot(selected[name], index, marker=marker, color=color, markerfacecolor='white', markersize=5)
         axes[0].annotate(str(selected[name]), (selected[name], index), xytext=(5, 0),
-                         textcoords='offset points', va='center', fontsize=9)
+                         textcoords='offset points', va='center', fontsize=8.5)
         offsets = [(item - (len(values) - 1) / 2) * 0.025 for item in range(len(values))]
         axes[1].scatter(values, [index + offset for offset in offsets], color=color, alpha=0.3, s=9, zorder=2)
         axes[1].errorbar(center, index, xerr=[[center - min(values)], [max(values) - center]],
                          marker=marker, markersize=5, markerfacecolor='white', color=color,
                          elinewidth=0.9, capsize=3, zorder=3)
+        axes[1].annotate(f'{center:.3f}s', (max(values), index), xytext=(5, 0),
+                         textcoords='offset points', va='center', fontsize=8.5, color='#222222')
     axes[0].set_yticks(range(len(names)), [STYLES[name][0] for name in names])
     axes[0].invert_yaxis()
     axes[0].set_ylim(len(names) - 0.5, -0.5)
     axes[0].set_xlim(-2, max(selected.values()) * 1.2)
     axes[0].set_xticks([0, 20, 40, 60])
-    axes[1].set_xlim(left=0)
+    axes[1].set_xlim(0, max_wall * 1.18)
     axes[0].set_xlabel('(a) Selected tests')
     axes[1].set_xlabel('(b) Wall time (s)')
 
     for axis in axes:
         axis.grid(axis='y', visible=False)
     save_figure(figure, 'small_change')
+
+
+def quality_panels_figure(quality_rows: list[dict]) -> None:
+    figure, axes = plt.subplots(1, 2, figsize=(6.5, 2.35), sharey=True, layout='constrained')
+    panels = [
+        (axes[0], 'overlap', '(a) Coverage overlap (tests / function)'),
+        (axes[1], 'cost_skew', r'(b) Lognormal runtime spread ($\sigma$)'),
+    ]
+
+    for axis, family, xlabel in panels:
+        subset = [row for row in quality_rows if row['family'] == family]
+
+        for series, (algorithm, (label, color, marker)) in enumerate(STYLES.items()):
+            points = defaultdict(list)
+
+            for row in subset:
+
+                if row['algorithm'] == algorithm:
+                    points[float(row['value'])].append(float(row['cost_ratio']))
+            xs = sorted(points)
+            centers = [mean(points[value]) for value in xs]
+            errors = [[center - min(points[value]) for center, value in zip(centers, xs)],
+                      [max(points[value]) - center for center, value in zip(centers, xs)]]
+            axis.errorbar(xs, centers, yerr=errors, label=label, color=color, marker=marker,
+                          markerfacecolor='white', markersize=3.8, markeredgewidth=0.85, linewidth=0.95,
+                          linestyle=LINESTYLES[series], elinewidth=0.55, capsize=1.8)
+        axis.set_yscale('log')
+        axis.axhline(1, color='#222222', linestyle=':', linewidth=0.8)
+        axis.set_xlabel(xlabel)
+    axes[0].set_ylabel('Cost / optimal cost (log)')
+    handles, labels = axes[0].get_legend_handles_labels()
+    figure.legend(handles, labels, loc='outside upper center', ncol=3, fontsize=8.5,
+                  columnspacing=1.5, handlelength=2.3)
+    save_figure(figure, 'quality_panels')
 
 
 def render_figures() -> None:
@@ -166,7 +211,8 @@ def render_figures() -> None:
     changes = load_rows('changes')
     line_chart(changes, 'changed_count', 'selected_recorded_time', 'changed_runtime',
                'Recorded runtime by target-set size', 'Number of sampled target functions',
-               'Recorded runtime retained (%)', percent=True)
+               'Recorded runtime retained (%)', percent=True, figsize=(6.2, 2.25),
+               note=(10.0, 6.3, r'Exact DP capped at $k \leq 16$'))
     line_chart(changes, 'changed_count', 'selected_test_count', 'changed_tests',
                'Tests selected as the target set grows', 'Number of sampled target functions', 'Selected tests')
     line_chart(load_rows('cost_skew'), 'sigma', 'selected_recorded_time', 'cost_skew',
@@ -174,7 +220,7 @@ def render_figures() -> None:
                'Modeled runtime retained (%)', percent=True)
     line_chart(load_rows('scale'), 'test_count', 'selection_time_median', 'scaling',
                'Synthetic experiment: selection overhead', 'Number of tests (log scale)',
-               'Selection time (seconds, log scale)', logarithmic=True)
+               'Selection time (s, log)', logarithmic=True, figsize=(6.4, 1.95))
     quality = load_rows('quality')
     overlap = [row for row in quality if row['family'] == 'overlap']
     line_chart(overlap, 'value', 'cost_ratio', 'overlap_cost', 'Overlap: runtime relative to exact optimum',
@@ -184,12 +230,13 @@ def render_figures() -> None:
     line_chart([row for row in quality if row['family'] == 'cost_skew'], 'value', 'cost_ratio',
                'quality_skew', 'Cost variation: runtime relative to exact optimum',
                'Lognormal runtime spread (sigma)', 'Cost / optimal cost (log)', ratio=True)
+    quality_panels_figure(quality)
     rows = load_rows('adversarial')
-    figure, axes = plt.subplots(1, 2, figsize=(6.4, 2.7), layout='constrained')
+    figure, axes = plt.subplots(1, 2, figsize=(6.6, 1.95), layout='constrained')
 
-    for axis, family, _title, xlabel in [
-        (axes[0], 'weighted_trap', 'Weighted greedy counterexample', 'Number of target functions'),
-        (axes[1], 'unweighted_trap', 'Unweighted greedy counterexample', 'Cost of the broad test'),
+    for axis, family, xlabel in [
+        (axes[0], 'weighted_trap', '(a) Weighted greedy & reverse-delete trap (targets k)'),
+        (axes[1], 'unweighted_trap', '(b) Unweighted greedy trap (broad-test cost M)'),
     ]:
 
         for algorithm in ['weighted_set_cover', 'unweighted_set_cover', 'reverse_delete']:
@@ -198,15 +245,23 @@ def render_figures() -> None:
             label, color, marker = STYLES[algorithm]
             axis.plot([float(row['value']) for row in subset], [float(row['cost_ratio']) for row in subset],
                       label=label, color=color, marker=marker, markerfacecolor='white',
-                      markersize=4, linewidth=0.9, linestyle='-' if algorithm == 'weighted_set_cover' else '--')
+                      markersize=4, linewidth=1.0, linestyle='-' if algorithm == 'weighted_set_cover' else '--')
+
+        if family == 'weighted_trap':
+            ks = sorted({int(float(row['value'])) for row in rows if row['family'] == 'weighted_trap'})
+            harmonic = [sum(1 / j for j in range(1, k + 1)) / 1.001 for k in ks]
+            axis.plot(ks, harmonic, color='#555555', linestyle=':', linewidth=0.9, label=r'$H_k / 1.001$')
+            axis.text(ks[-1] - 0.5, harmonic[-1] - 0.35, r'$H_k / 1.001$', ha='right', fontsize=8, color='#444444')
+            axis.set_ylim(0.85, 3.65)
         axis.axhline(1, color='#222222', linestyle=':', linewidth=0.8)
-        axis.text(0.04, 0.92, '(a)' if family == 'weighted_trap' else '(b)', transform=axis.transAxes)
         axis.set_xlabel(xlabel)
         axis.set_ylabel('Cost / optimal cost')
     handles, labels = axes[0].get_legend_handles_labels()
-    figure.legend(handles, labels, loc='outside upper center', ncol=3, fontsize=9)
+    filtered = [(h, l) for h, l in zip(handles, labels) if not l.startswith('$H_k')]
+    figure.legend([h for h, _ in filtered], [l for _, l in filtered],
+                  loc='outside upper center', ncol=3, fontsize=8.5, columnspacing=1.5, handlelength=2.3)
     save_figure(figure, 'adversarial')
-    print('Saved eleven figures as PNG and PDF to results/figures/')
+    print('Saved twelve figures as PNG and PDF to results/figures/')
 
 
 if __name__ == '__main__':
