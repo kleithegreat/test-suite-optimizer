@@ -343,13 +343,13 @@ function dp(S){
   const low=R=>{let j=0;while(!has(R,j))j++;return j};
   const names=is=>list(S,is,nm);
   const panel=phase=>{
-    let h=`<div class=tally><span>Cached states <b>${memo.size}</b> of ${states.toLocaleString('en-US')}</span><span>Branches tried <b>${tries}</b></span></div>`;
-    if(chain.length) return h+`<h4>Answer, read back from the cache</h4><table class=lb><tbody>${chain.map(i=>`<tr><td>${esc(S.tests[i].name)}</td><td class=n>${fmtT(S,S.tests[i].cost)}</td></tr>`).join('')}</tbody></table>`;
+    let h=`<div class=tally><span>Memoized states <b>${memo.size}</b> of ${states.toLocaleString('en-US')}</span><span>Branches tried <b>${tries}</b></span></div>`;
+    if(chain.length) return h+`<h4>Answer, read back from the memo table</h4><table class=lb><tbody>${chain.map(i=>`<tr><td>${esc(S.tests[i].name)}</td><td class=n>${fmtT(S,S.tests[i].cost)}</td></tr>`).join('')}</tbody></table>`;
     if(stack.length){
       const fr=stack.slice(S.toy?-4:-3).reverse();
       h+=`<h4>Call stack, depth ${stack.length}</h4><div class=stk>${fr.map((f,x)=>`<div class="fr ${x?'':'top'}"><div>F(${set(S,f.R)})</div><div>branch on ${tn(S,f.f)}; ${f.bestI===null?'no result yet':`best so far ${nm(S,f.bestI)} = ${fmtT(S,f.bestV)}`}</div></div>`).join('')}</div>`;
     }
-    if(memo.size) h+=`<h4>Cache, newest first</h4><ul class=memo>${[...memo].slice(-(S.toy?5:3)).reverse().map(([R,m])=>`<li>F(${set(S,R)}) = <b>${fmtT(S,m.v)}</b><em>via ${esc(S.tests[m.best].name)}</em></li>`).join('')}</ul>`;
+    if(memo.size) h+=`<h4>Memo table, newest first</h4><ul class=memo>${[...memo].slice(-(S.toy?5:3)).reverse().map(([R,m])=>`<li>F(${set(S,R)}) = <b>${fmtT(S,m.v)}</b><em>via ${esc(S.tests[m.best].name)}</em></li>`).join('')}</ul>`;
     return h;
   };
   const shot=(phase,say,{cur=null,line=[],hl=[]}={})=>{
@@ -385,15 +385,15 @@ function dp(S){
       }else{
         v=t.cost+sv;good=v<fr.bestV;
         if(good){fr.bestV=v;fr.bestI=i}
-        shot('try',sub===0n?`Try ${nm(S,i)}: it covers everything left in R, so this branch costs just <b>${fmtT(S,v)}</b>${good?', the best so far':''}.`:`Try ${nm(S,i)}: ${fmtT(S,t.cost)} + F(${set(S,sub)}) = ${fmtT(S,t.cost)} + ${fmtT(S,sv)} (cached) = <b>${fmtT(S,v)}</b>${good?', the best so far':''}.`,{cur:i,hl,line:[2,3]});
+        shot('try',sub===0n?`Try ${nm(S,i)}: it covers everything left in R, so this branch costs just <b>${fmtT(S,v)}</b>${good?', the best so far':''}.`:`Try ${nm(S,i)}: ${fmtT(S,t.cost)} + F(${set(S,sub)}) = ${fmtT(S,t.cost)} + ${fmtT(S,sv)} (memoized) = <b>${fmtT(S,v)}</b>${good?', the best so far':''}.`,{cur:i,hl,line:[2,3]});
       }
     }
     memo.set(R,{v:fr.bestV,best:fr.bestI});
-    shot('done',`F(${set(S,R)}) = <b>${fmtT(S,fr.bestV)}</b>, using ${nm(S,fr.bestI)}. Cache it so no other branch solves this state again.`,{line:[4]});
+    shot('done',`F(${set(S,R)}) = <b>${fmtT(S,fr.bestV)}</b>, using ${nm(S,fr.bestI)}. Memoize it so no other branch solves this state again.`,{line:[4]});
     stack.pop();
     return fr.bestV;
   }
-  shot('intro',`Exact DP: F(R) is the cheapest runtime that covers the remaining targets R. It tries every useful branch, but caches each R so it is solved once. ${plural(k,'target')} means up to ${states.toLocaleString('en-US')} states.`,{line:[0]});
+  shot('intro',`Exact DP: F(R) is the cheapest runtime that covers the remaining targets R. It tries every useful branch, but memoizes each R so it is solved once. ${plural(k,'target')} means up to ${states.toLocaleString('en-US')} states.`,{line:[0]});
   solve(full);
   let R=full,total=0;
   while(R){
@@ -435,7 +435,7 @@ const ALG=[['greedy','Weighted greedy'],['reverse','Reverse-delete'],['dp','Exac
 const CODE={
   greedy:['R ← changed functions','while R is not empty:','    score(t) = |C(t) ∩ R| ÷ runtime(t), for each test t','    pick the test t* with the highest score','    R ← R − C(t*);  add t* to the selection','return the selection'],
   reverse:['S ← every test that covers a changed function','count[f] ← number of tests in S that cover f','for t in S, slowest first:','    if count[f] > 1 for every f that t covers:','        remove t from S;  count[f] −= 1 for those f','return S'],
-  dp:['F(∅) = 0','F(R):  f ← first target still in R','    for each test i that covers f:','        try runtime(i) + F(R − C(i))   (recurse, or use the cache)','    F(R) ← the smallest try;  cache it','answer: follow the cached choices from F(all targets)']
+  dp:['F(∅) = 0','F(R):  f ← first target still in R','    for each test i that covers f:','        try runtime(i) + F(R − C(i))   (recurse, or look up in memo)','    F(R) ← the smallest try;  save in memo','answer: follow the memoized choices from F(all targets)']
 };
 const KEY={
   greedy:[['var(--teal)','picked'],['var(--amber)','best score this round'],['color-mix(in srgb,var(--teal) 25%,transparent)','covered target'],['color-mix(in srgb,var(--dot) 35%,transparent)','dimmed: adds nothing new']],

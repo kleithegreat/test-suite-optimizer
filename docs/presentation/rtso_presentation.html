@@ -311,7 +311,7 @@
         </tr>
         <tr>
           <td><b>Exact DP</b></td>
-          <td>Searches cached target subsets for min runtime (<i>k</i> &le; 16)</td>
+          <td>Searches memoized target subsets for min runtime (<i>k</i> &le; 16)</td>
           <td class="mono" style="font-weight:700;">O(E + nk + n2<sup>k</sup>)</td>
         </tr>
       </tbody>
@@ -370,7 +370,7 @@
           </div>
           <ul class="clean" style="gap:11px;">
             <li><b>1. Try every test</b> covering one target <i>f</i> and solve what&rsquo;s left.</li>
-            <li><b>2. Cache each subset</b> of remaining targets <i>R</i> so it&rsquo;s solved once.</li>
+            <li><b>2. Memoize each subset</b> of remaining targets <i>R</i> so it&rsquo;s solved once.</li>
           </ul>
         </div>
         <div style="background:var(--teal-soft); border-left:3.5px solid var(--teal); border-radius:0 8px 8px 0; padding:11px 14px; font-size:11.8pt; color:var(--ink);">
