@@ -123,6 +123,7 @@
     content: ""; position: absolute; left: 0; top: 9px;
     width: 7px; height: 7px; border-radius: 50%; background: var(--teal);
   }
+  ul.clean.crimson li::before { background: var(--crimson); }
 
   .step-card {
     background: var(--card);
@@ -619,40 +620,42 @@
   </div>
 </section>
 
-<!-- ==================== SLIDE 5: TAKEAWAY & LIMITS ==================== -->
+<!-- ==================== SLIDE 6: KEY TAKEAWAYS ==================== -->
 <section class="slide">
   <div>
-    <div class="eyebrow">Conclusion · Default to Weighted Greedy</div>
-    <h2>Takeaway &amp; Limits</h2>
+    <div class="eyebrow">Conclusion</div>
+    <h2>Key Takeaways</h2>
+    <p style="font-size:13.5pt; color:var(--muted); margin-top:6px;">
+      Default to <b>Weighted Greedy</b> when function coverage is your goal &mdash; use <b>Exact DP</b> only for small changes (<i>k</i> &le; 16).
+    </p>
   </div>
-  <div class="body">
-    <div class="grid-3">
-      <div class="card teal">
-        <div class="card-label teal">Near-Optimal</div>
-        <div class="big-stat">1.06&times;</div>
-        <p style="margin-top:8px;">Mean synthetic cost.</p>
+  <div class="body" style="gap:18px;">
+    <div class="grid-2">
+      <div class="card teal" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div class="card-label teal">Why Default to Weighted Greedy</div>
+          <ul class="clean" style="margin-top:12px; gap:15px;">
+            <li><b>Almost optimal:</b> within <b>6%</b> of Exact DP on average across 120 suites (1.06&times;).</li>
+            <li><b>Safe worst case:</b> has a proven worst-case guarantee (Reverse-delete does not).</li>
+            <li><b>Fast at scale:</b> picks from 10,000 tests in <b>15.7 ms</b> (Exact DP took <b>5.15 s</b>).</li>
+          </ul>
+        </div>
       </div>
-      <div class="card">
-        <div class="card-label">Proven Bound</div>
-        <div class="big-stat ink">&le; H<sub>k</sub></div>
-        <p style="margin-top:8px;">Worst-case guarantee.</p>
-      </div>
-      <div class="card">
-        <div class="card-label">Fast</div>
-        <div class="big-stat ink">15.7 ms</div>
-        <p style="margin-top:8px;">At 10,000 tests.</p>
+
+      <div class="card crimson" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div class="card-label crimson">Honest Limits</div>
+          <ul class="clean crimson" style="margin-top:12px; gap:15px;">
+            <li><b>Coverage &ne; bug detection:</b> running a function doesn&rsquo;t test every input or assertion.</li>
+            <li><b>No fault-recall test:</b> skipped tests could still catch real bugs.</li>
+            <li><b>Small demo app:</b> Shopkit uses simulated delays; real CI runtimes can drift.</li>
+          </ul>
+        </div>
       </div>
     </div>
 
-    <div class="pill-row">
-      <div class="limit-pill">Limit: Function coverage &ne; bug detection</div>
-      <div class="limit-pill">Limit: No failure-recall test</div>
-      <div class="limit-pill">Limit: Simulated delays</div>
-    </div>
-
-    <div style="display:flex; justify-content:space-between; align-items:center; padding-top:4px;">
-      <span style="font-size:13.5pt; color:var(--muted);">Use <b>Exact DP</b> only for <i>k</i> &le; 16 when exact optimality matters.</span>
-      <span style="font-size:20pt; font-weight:700;">Questions &amp; Live Demo</span>
+    <div style="text-align:center; padding-top:4px;">
+      <span style="font-size:20pt; font-weight:700; color:var(--ink);">Questions &amp; Live Demo</span>
     </div>
   </div>
   <div class="footer">
@@ -661,39 +664,47 @@
   </div>
 </section>
 
-<!-- ==================== BACKUP A: EXACT DP ==================== -->
+<!-- ==================== BACKUP A: CORRECTNESS & BOUNDS ==================== -->
 <section class="slide">
   <div>
-    <div class="eyebrow backup">Backup A · Complexity &amp; Exact DP</div>
-    <h2>Recurrence &amp; Time Complexity</h2>
+    <div class="eyebrow backup">Backup A · Correctness &amp; Guarantees</div>
+    <h2>Why the Algorithms Work</h2>
+    <p style="font-size:13.5pt; color:var(--muted); margin-top:6px;">
+      Short proof sketches for coverage, optimality, and Weighted Greedy&rsquo;s worst-case bound.
+    </p>
   </div>
   <div class="body">
-    <div class="card" style="text-align:center; padding:24px;">
-      <div class="card-label">Base Case: F(&empty;) = 0</div>
-      <div style="font-family:Georgia, serif; font-size:24pt; font-style:italic; margin-top:6px;">
-        F(R) = min<sub> i : f &isin; C<sub>i</sub> </sub> ( c<sub>i</sub> + F(R \ C<sub>i</sub>) )
-      </div>
-    </div>
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-label teal">Time Complexities</div>
-        <ul class="clean">
-          <li><b>Forward Greedy:</b> <span class="mono">O(nk min(n, k))</span></li>
-          <li><b>Reverse-Delete:</b> <span class="mono">O(nk + n log n)</span></li>
-          <li><b>Exact Bitmask DP:</b> <span class="mono">O(E + nk + n2<sup>k</sup>)</span></li>
+    <div class="grid-3">
+      <div class="card teal" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="card-label teal">Weighted Greedy (&le; H<sub>k</sub> &middot; OPT)</div>
+        <ul class="clean" style="gap:12px; font-size:12.5pt;">
+          <li><b>Terminates:</b> each step covers &ge; 1 new target, so &le; min(<i>n, k</i>) rounds.</li>
+          <li><b>Harmonic bound:</b> with <i>r</i> targets left, some optimal test costs &le; OPT/<i>r</i> per new target.</li>
+          <li>Summing per-target charges gives &le; OPT &middot; <i>H<sub>k</sub></i> (Chv&aacute;tal, 1979).</li>
         </ul>
       </div>
-      <div class="card soft">
-        <div class="card-label">Engineering Cap (k &le; 16)</div>
-        <ul class="clean">
-          <li>2<sup>16</sup> = <b>65,536</b> states vs. 2<sup>37</sup> &approx; <b>137B</b> worst case.</li>
-          <li>Sparse Shopkit (<i>k</i> = 37) visits <b>125</b> states uncapped (0.21 ms).</li>
+
+      <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="card-label">Reverse-Delete (Minimal)</div>
+        <ul class="clean" style="gap:12px; font-size:12.5pt;">
+          <li><b>Safe pruning:</b> drops a test only when every target it covers has <code>count &gt; 1</code>.</li>
+          <li><b>No redundant tests:</b> every kept test had a target at <code>count = 1</code> when visited.</li>
+          <li>Later deletions never add coverage, so every kept test stays necessary.</li>
+        </ul>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="card-label">Exact DP (Induction on |R|)</div>
+        <ul class="clean" style="gap:12px; font-size:12.5pt;">
+          <li><b>Base case:</b> empty set needs no tests, so <i>F</i>(&empty;) = 0.</li>
+          <li><b>Inductive step:</b> any cover of <i>R</i> must pick a test covering <i>f</i> &isin; <i>R</i>.</li>
+          <li>Remaining <i>R</i> \ <i>C<sub>i</sub></i> is strictly smaller &rarr; optimal completion gives exact minimum.</li>
         </ul>
       </div>
     </div>
   </div>
   <div class="footer">
-    <span>Backup A · Exact DP</span>
+    <span>Backup A · Correctness &amp; Approximation Proofs</span>
     <span class="page-num">B1</span>
   </div>
 </section>
@@ -702,30 +713,132 @@
 <section class="slide">
   <div>
     <div class="eyebrow backup">Backup B · Counterexamples</div>
-    <h2>Where Heuristics Break Down</h2>
+    <h2>Where Each Heuristic Breaks Down</h2>
+    <p style="font-size:13.5pt; color:var(--muted); margin-top:6px;">
+      Small concrete inputs showing why Weighted Greedy beats Unweighted and Reverse-Delete in the worst case.
+    </p>
+  </div>
+  <div class="body" style="gap:16px;">
+    <div class="grid-3">
+      <div class="card crimson" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+        <div>
+          <div class="card-label crimson">Unweighted · 16&times; Worse</div>
+          <h3>Ignores Runtime</h3>
+          <p style="font-size:12.5pt; margin-top:6px;"><b>Setup:</b> 4 targets; one <b>64 s</b> broad test vs. four <b>1 s</b> unit tests.</p>
+          <p style="font-size:12.5pt; margin-top:8px;"><b>Picks:</b> the <b>64 s</b> test (fewest tests).</p>
+        </div>
+        <div style="font-size:12pt; color:var(--crimson); font-weight:700; border-top:1px solid #E7C1C1; padding-top:8px;">
+          Optimal: 4 s (four 1 s tests)
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+        <div>
+          <div class="card-label">Reverse-Delete · 5 s vs. 4 s</div>
+          <h3>Local Trap</h3>
+          <p style="font-size:12.5pt; margin-top:6px;"><b>Setup:</b> A covers {<i>f, g</i>} (<b>4 s</b>); B covers {<i>f</i>} (<b>2 s</b>); C covers {<i>g</i>} (<b>3 s</b>).</p>
+          <p style="font-size:12.5pt; margin-top:8px;"><b>Picks:</b> drops A first (slowest), forced to keep B + C (<b>5 s</b>).</p>
+        </div>
+        <div style="font-size:12pt; color:var(--teal); font-weight:700; border-top:1px solid var(--border); padding-top:8px;">
+          Optimal: 4 s (keep A alone)
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+        <div>
+          <div class="card-label">Reverse-Delete · Linear Blowup</div>
+          <h3>No Log Bound</h3>
+          <p style="font-size:12.5pt; margin-top:6px;"><b>Setup:</b> <i>k</i> unit tests (<b>1 s</b> each) + one broad test for all <i>k</i> (<b>1.01 s</b>).</p>
+          <p style="font-size:12.5pt; margin-top:8px;"><b>Picks:</b> drops the 1.01 s test first, pays <b><i>k</i> s</b> linearly.</p>
+        </div>
+        <div style="font-size:12pt; color:var(--teal); font-weight:700; border-top:1px solid var(--border); padding-top:8px;">
+          Optimal: 1.01 s (ratio k / 1.01&times;)
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--surface); border-left:3.5px solid var(--teal); border-radius:0 8px 8px 0; padding:10px 16px; font-size:12pt; color:var(--ink);">
+      <b>Note on Weighted Greedy:</b> Also not always optimal &mdash; unit tests costing 1/<i>k</i>, &hellip;, 1 plus a 1.001 broad test approach its tight <i>H<sub>k</sub></i> bound.
+    </div>
+  </div>
+  <div class="footer">
+    <span>Backup B · Separating Counterexamples</span>
+    <span class="page-num">B2</span>
+  </div>
+</section>
+
+<!-- ==================== BACKUP C: REAL OSS (PLUGGY) ==================== -->
+<section class="slide">
+  <div>
+    <div class="eyebrow backup">Backup C · Real Open-Source Validation</div>
+    <h2>Real OSS Check: pytest-dev/pluggy</h2>
+    <p style="font-size:13.5pt; color:var(--muted); margin-top:6px;">
+      <b>pluggy</b> is the open-source Python plugin framework powering <b>pytest</b> and <b>tox</b> (229 real tests, 99 functions, no simulated delays).
+    </p>
   </div>
   <div class="body">
-    <div class="grid-3">
-      <div class="card crimson">
-        <div class="card-label crimson">Unweighted</div>
-        <h3>16&times; Spike</h3>
-        <p>Picks one <b>64 s</b> broad test over four <b>1 s</b> tests.</p>
-      </div>
+    <div class="grid-2" style="grid-template-columns: 1.2fr 0.8fr; align-items:stretch;">
       <div class="card">
-        <div class="card-label">Reverse-Delete</div>
-        <h3>Local Trap (5 s vs. 4 s)</h3>
-        <p>Drops <b>4 s</b> cover {<i>f, g</i>}; keeps <b>2 s + 3 s</b> pair.</p>
+        <div class="card-label teal">10-Target Edit (src/pluggy/_caller.py)</div>
+        <table style="margin-top:8px;">
+          <thead>
+            <tr>
+              <th style="padding:10px 12px;">Strategy</th>
+              <th class="num" style="padding:10px 12px;">Tests</th>
+              <th class="num" style="padding:10px 12px;">Recorded</th>
+              <th class="num" style="padding:10px 12px;">Actual</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding:10px 12px;">Run all / All affected</td>
+              <td class="num" style="padding:10px 12px;">229</td>
+              <td class="num" style="padding:10px 12px;">178.6 ms</td>
+              <td class="num" style="padding:10px 12px;">0.28 s</td>
+            </tr>
+            <tr class="warn">
+              <td style="padding:10px 12px;">Unweighted</td>
+              <td class="num" style="padding:10px 12px;">2</td>
+              <td class="num" style="padding:10px 12px; color:var(--crimson);">3.56 ms</td>
+              <td class="num" style="padding:10px 12px;">0.11 s</td>
+            </tr>
+            <tr class="highlight">
+              <td style="padding:10px 12px;">Weighted</td>
+              <td class="num" style="padding:10px 12px;">3</td>
+              <td class="num" style="padding:10px 12px; color:var(--teal);">1.90 ms</td>
+              <td class="num" style="padding:10px 12px;">0.11 s</td>
+            </tr>
+            <tr>
+              <td style="padding:10px 12px;">Reverse-delete</td>
+              <td class="num" style="padding:10px 12px;">3</td>
+              <td class="num" style="padding:10px 12px;">1.78 ms</td>
+              <td class="num" style="padding:10px 12px;">0.12 s</td>
+            </tr>
+            <tr>
+              <td style="padding:10px 12px;"><b>Exact DP</b></td>
+              <td class="num" style="padding:10px 12px;"><b>2</b></td>
+              <td class="num" style="padding:10px 12px;"><b>1.38 ms</b></td>
+              <td class="num" style="padding:10px 12px;"><b>0.11 s</b></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      <div class="card">
-        <div class="card-label">Reverse-Delete</div>
-        <h3>Linear Blowup</h3>
-        <p>Drops <b>1.01 s</b> broad test; pays <b><i>k</i> s</b> (<i>k</i> / 1.01&times;).</p>
+
+      <div class="card soft" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div class="card-label">Key Observations</div>
+          <ul class="clean" style="margin-top:10px; gap:16px;">
+            <li><b>Works out of the box</b> on a real OSS library (0.58 s collection).</li>
+            <li><b>Clear separation on real code:</b> Exact DP edges out heuristics, which beat Unweighted.</li>
+            <li><b>Startup floor:</b> cuts 86&ndash;99% of test time; ~0.1 s pytest startup dominates small suites.</li>
+          </ul>
+        </div>
       </div>
     </div>
   </div>
   <div class="footer">
-    <span>Backup B · Approximation Theory</span>
-    <span class="page-num">B2</span>
+    <span>Backup C · Real Open-Source Library (pytest-dev/pluggy)</span>
+    <span class="page-num">B3</span>
   </div>
 </section>
 
