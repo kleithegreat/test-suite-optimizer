@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>rtso: Regression Test Selection — CS 5820</title>
+<style>
+  :root {
+    --bg: #FAF9F6;
+    --surface: #F2EFE9;
+    --card: #FFFFFF;
+    --border: #E2DDD5;
+    --ink: #1C2128;
+    --muted: #57606A;
+    --teal: #0F6E6E;
+    --teal-soft: #E6F2F2;
+    --crimson: #A61C1C;
+    --crimson-soft: #FBEAEA;
+    --mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  @page { size: 13.333in 7.5in; margin: 0; }
+
+  html, body {
+    background: #22252A;
+    font-family: var(--sans);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .slide {
+    width: 13.333in;
+    height: 7.5in;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+    padding: 0.64in 0.8in 0.56in 0.8in;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin: 24px auto;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+    page-break-after: always;
+    break-after: page;
+  }
+
+  @media print {
+    html, body { background: var(--bg); }
+    .slide { margin: 0; box-shadow: none; }
+    .nav-hint { display: none !important; }
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11.5pt;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--teal);
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .eyebrow.backup { color: var(--muted); }
+
+  h1 { font-size: 48pt; line-height: 1.06; letter-spacing: -0.025em; font-weight: 700; }
+  h2 { font-size: 32pt; line-height: 1.12; letter-spacing: -0.02em; font-weight: 700; }
+  .subtitle { font-size: 19pt; line-height: 1.38; color: var(--muted); margin-top: 14px; }
+
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5pt;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    margin-top: 16px;
+  }
+  .page-num { font-family: var(--mono); font-weight: 600; color: var(--ink); }
+
+  .body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 10px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: stretch; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 24px;
+  }
+  .card.soft { background: var(--surface); }
+  .card.teal { background: var(--teal-soft); border-color: #B8DADA; }
+  .card.crimson { background: var(--crimson-soft); border-color: #E7C1C1; }
+
+  .card-label {
+    font-family: var(--mono);
+    font-size: 10pt;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .card-label.teal { color: var(--teal); }
+  .card-label.crimson { color: var(--crimson); }
+
+  .card h3 { font-size: 18pt; font-weight: 700; margin-bottom: 8px; }
+  .card p, .card li { font-size: 14pt; line-height: 1.45; }
+
+  ul.clean { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  ul.clean li { padding-left: 18px; position: relative; }
+  ul.clean li::before {
+    content: ""; position: absolute; left: 0; top: 9px;
+    width: 7px; height: 7px; border-radius: 50%; background: var(--teal);
+  }
+
+  .step-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 18px;
+  }
+  .step-num { font-family: var(--mono); font-size: 11pt; font-weight: 700; color: var(--teal); margin-bottom: 6px; }
+  .step-title { font-size: 16pt; font-weight: 700; }
+
+  .mono { font-family: var(--mono); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  th {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 10.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    background: var(--surface);
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 14px 18px;
+    font-size: 14.5pt;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr.highlight td { background: var(--teal-soft); font-weight: 600; }
+  tr.warn td { background: var(--crimson-soft); }
+  .num { font-family: var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+  th.num { text-align: right; }
+
+  .bars { display: flex; flex-direction: column; gap: 12px; }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 1.4in 1fr 1.55in;
+    align-items: center;
+    gap: 12px;
+  }
+  .bar-label { font-size: 13pt; font-weight: 600; }
+  .bar-label.teal { color: var(--teal); }
+  .bar-label.crimson { color: var(--crimson); }
+  .bar-track { height: 24px; background: #EAE6DE; border-radius: 5px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 5px; }
+  .bar-val { font-family: var(--mono); font-size: 12pt; font-weight: 600; white-space: nowrap; }
+  .bar-val span { font-weight: 400; color: var(--muted); font-size: 11pt; }
+
+  .big-stat { font-family: var(--mono); font-size: 44pt; font-weight: 700; line-height: 1.05; color: var(--teal); }
+  .big-stat.ink { color: var(--ink); }
+
+  .pill-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .limit-pill {
+    background: var(--crimson-soft);
+    border: 1px solid #E7C1C1;
+    color: var(--crimson);
+    font-size: 12.5pt;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 9px;
+  }
+
+  .nav-hint {
+    position: fixed; bottom: 14px; right: 18px;
+    background: rgba(28, 33, 40, 0.85); color: #FAF9F6;
+    font-family: var(--mono); font-size: 11px;
+    padding: 7px 12px; border-radius: 8px; z-index: 999;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== SLIDE 1: TITLE & PIPELINE ==================== -->
+<section class="slide">
+  <div class="eyebrow">CS 5820 · Final Presentation</div>
+  <div class="body" style="gap: 32px;">
+    <div style="display:grid; grid-template-columns: 1.55fr 0.6fr; align-items:center; gap: 28px;">
+      <div>
+        <h1>rtso: Regression<br>Test Selection</h1>
+        <p class="subtitle">Pick the fastest tests that cover every changed function.</p>
+      </div>
+      <div style="display:flex; justify-content:center;">
+        <svg width="215" height="215" viewBox="0 0 310 310" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="25" y1="55" x2="285" y2="55" stroke="#D2CCC2" stroke-width="2.5"/>
+          <line x1="25" y1="125" x2="285" y2="125" stroke="#D2CCC2" stroke-width="2.5"/>
+          <line x1="25" y1="195" x2="285" y2="195" stroke="#D2CCC2" stroke-width="2.5"/>
+          <line x1="25" y1="265" x2="285" y2="265" stroke="#0F6E6E" stroke-width="2.5"/>
+          <path d="M70 72 V95 H240 V125" stroke="#1C2128" stroke-width="2.2" fill="none"/>
+          <path d="M126 142 V165 H184 V195" stroke="#0F6E6E" stroke-width="2.2" fill="none"/>
+          <rect x="52" y="37" width="36" height="36" rx="7" fill="#1C2128"/>
+          <rect x="108" y="37" width="36" height="36" rx="7" fill="#A61C1C"/>
+          <rect x="166" y="37" width="36" height="36" rx="7" fill="#1C2128"/>
+          <rect x="222" y="37" width="36" height="36" rx="7" fill="#A61C1C"/>
+          <rect x="52" y="107" width="36" height="36" rx="7" fill="#0F6E6E"/>
+          <rect x="108" y="107" width="36" height="36" rx="7" fill="#0F6E6E"/>
+          <rect x="166" y="107" width="36" height="36" rx="7" fill="#1C2128"/>
+          <rect x="222" y="107" width="36" height="36" rx="7" fill="#1C2128"/>
+          <rect x="52" y="177" width="36" height="36" rx="7" fill="#0F6E6E"/>
+          <rect x="108" y="177" width="36" height="36" rx="7" fill="#1C2128"/>
+          <rect x="166" y="177" width="36" height="36" rx="7" fill="#0F6E6E"/>
+          <rect x="222" y="177" width="36" height="36" rx="7" fill="#1C2128"/>
+          <circle cx="70" cy="265" r="11" fill="#0F6E6E"/>
+          <circle cx="126" cy="265" r="11" fill="#0F6E6E"/>
+          <circle cx="184" cy="265" r="11" fill="#0F6E6E"/>
+          <circle cx="240" cy="265" r="11" fill="#0F6E6E"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <div class="step-title">Run Full Suite</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <div class="step-title">Save Coverage &amp; Time</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <div class="step-title">Read Git Diff</div>
+      </div>
+      <div class="step-card" style="border-color:#0F6E6E; background:var(--teal-soft);">
+        <div class="step-num">04</div>
+        <div class="step-title">Select Fastest Cover</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Shopkit (69 tests, 37 functions) · 120 Synthetic Cases · 10k-Test Scale</span>
+    <span class="page-num">1 / 6</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 2: SIX STRATEGIES ==================== -->
+<section class="slide">
+  <div>
+    <div class="eyebrow">Algorithms</div>
+    <h2>Selection Strategies</h2>
+  </div>
+  <div class="body">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:2.35in;">Strategy</th>
+          <th>How It Picks</th>
+          <th style="width:2.55in;">Time Complexity</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Run all</b></td>
+          <td>Runs every test in the suite (no filtering)</td>
+          <td class="mono" style="color:var(--muted);">O(n)</td>
+        </tr>
+        <tr>
+          <td><b>All affected</b></td>
+          <td>Runs every test that covers any changed function</td>
+          <td class="mono" style="color:var(--muted);">O(nk)</td>
+        </tr>
+        <tr class="warn">
+          <td><b>Unweighted greedy</b></td>
+          <td>Repeatedly picks test covering most uncovered targets</td>
+          <td class="mono" style="color:var(--crimson); font-weight:600;">O(nk min(n, k))</td>
+        </tr>
+        <tr class="highlight">
+          <td><b>Weighted greedy</b></td>
+          <td>Repeatedly picks highest (newly covered targets / test runtime)</td>
+          <td class="mono" style="color:var(--teal); font-weight:700;">O(nk min(n, k))</td>
+        </tr>
+        <tr>
+          <td><b>Reverse-delete</b></td>
+          <td>Starts with affected tests; drops slowest redundant ones</td>
+          <td class="mono">O(nk + n log n)</td>
+        </tr>
+        <tr>
+          <td><b>Exact DP</b></td>
+          <td>Searches cached target subsets for min runtime (<i>k</i> &le; 16)</td>
+          <td class="mono" style="font-weight:700;">O(E + nk + n2<sup>k</sup>)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="footer">
+    <span><i>n</i> = tests · <i>k</i> = targets · <i>E</i> = recorded test&ndash;function pairs · Proofs &amp; bounds in Backup Slides B1&ndash;B2</span>
+    <span class="page-num">2 / 6</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 3: REVERSE-DELETE & EXACT DP ==================== -->
+<section class="slide">
+  <div>
+    <div class="eyebrow">How They Work</div>
+    <h2>Reverse-Delete &amp; Exact DP</h2>
+    <p style="font-size:13.5pt; color:var(--muted); margin-top:6px;">
+      Two contrasting alternatives to forward greedy &mdash; fast backward pruning vs. exact subset search.
+    </p>
+  </div>
+  <div class="body">
+    <div class="grid-2">
+      <!-- Left: Reverse-Delete -->
+      <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px;">
+            <div class="card-label teal" style="margin-bottom:0;">Reverse-Delete</div>
+            <span class="mono" style="font-size:11pt; color:var(--muted);">O(nk + n log n)</span>
+          </div>
+          <ul class="clean" style="gap:13px;">
+            <li><b>1. Start full:</b> keep all affected tests and count how many cover each target.</li>
+            <li><b>2. Sort:</b> visit affected tests from <b>slowest to fastest</b>.</li>
+            <li><b>3. Prune safely:</b> drop a test if every target it covers still has <b>count &gt; 1</b>.</li>
+          </ul>
+        </div>
+        <div style="background:var(--surface); border-left:3.5px solid var(--crimson); border-radius:0 8px 8px 0; padding:11px 14px; font-size:11.8pt; color:var(--ink);">
+          <b>Trade-off:</b> Fast and removes every redundant test, but <b>not always cheapest</b> (dropping one broad test can force many smaller ones).
+        </div>
+      </div>
+
+      <!-- Right: Exact DP -->
+      <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px;">
+            <div class="card-label teal" style="margin-bottom:0;">Exact DP</div>
+            <span class="mono" style="font-size:11pt; color:var(--muted);">O(E + nk + n2<sup>k</sup>)</span>
+          </div>
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:9px; padding:10px 14px; text-align:center; margin-bottom:14px;">
+            <div>
+              <span style="font-family:Georgia, serif; font-size:16pt; font-style:italic;">F(R) = min<sub> i : f &isin; C<sub>i</sub> </sub> ( c<sub>i</sub> + F(R \ C<sub>i</sub>) )</span>
+              <span style="font-size:10.5pt; color:var(--muted); margin-left:10px;">F(&empty;) = 0</span>
+            </div>
+            <div style="font-size:10pt; color:var(--muted); margin-top:5px;">
+              <i>R</i> = remaining targets &middot; <i>c<sub>i</sub></i> = runtime of test <i>i</i> &middot; <i>C<sub>i</sub></i> = targets test <i>i</i> covers
+            </div>
+          </div>
+          <ul class="clean" style="gap:11px;">
+            <li><b>1. Try every test</b> covering one target <i>f</i> and solve what&rsquo;s left.</li>
+            <li><b>2. Cache each subset</b> of remaining targets <i>R</i> so it&rsquo;s solved once.</li>
+          </ul>
+        </div>
+        <div style="background:var(--teal-soft); border-left:3.5px solid var(--teal); border-radius:0 8px 8px 0; padding:11px 14px; font-size:11.8pt; color:var(--ink);">
+          <b>Trade-off:</b> Always finds the <b>cheapest possible cover</b>, but gets exponentially slow as targets grow (CLI caps at 16).
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Counterexamples &amp; correctness details in Backup Slides B1&ndash;B2</span>
+    <span class="page-num">3 / 6</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 3: SHOPKIT RESULTS ==================== -->
+<section class="slide">
+  <div>
+    <div class="eyebrow">Actual pytest Runtime</div>
+    <h2>Shopkit Results</h2>
+    <p style="font-size:13.5pt; color:var(--muted); margin-top:6px;">
+      Actual pytest runtimes on our 69-test demo app. Runtime-aware methods avoid slow integration tests and match Exact DP in both scenarios.
+    </p>
+  </div>
+  <div class="body">
+    <div class="grid-2">
+      <!-- Left: Partial Change (10 of 37) -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:16px;">
+          <div class="card-label teal" style="margin-bottom:0;">Scenario A · 10 of 37 Functions Changed</div>
+          <span class="mono" style="font-size:11.5pt; font-weight:700; color:var(--teal); background:var(--teal-soft); padding:3px 9px; border-radius:999px;">97% faster</span>
+        </div>
+        <div class="bars">
+          <div class="bar-row">
+            <div class="bar-label">Run all</div>
+            <div class="bar-track"><div class="bar-fill" style="width:99.0%; background:#8B949E;"></div></div>
+            <div class="bar-val">4.06 s <span>· 69 tests</span></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">All affected</div>
+            <div class="bar-track"><div class="bar-fill" style="width:95.4%; background:#57606A;"></div></div>
+            <div class="bar-val">3.91 s <span>· 39 tests</span></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label crimson">Unweighted</div>
+            <div class="bar-track"><div class="bar-fill" style="width:26.9%; background:var(--crimson);"></div></div>
+            <div class="bar-val" style="color:var(--crimson);">1.10 s <span>· 2 tests</span></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label teal">Weighted</div>
+            <div class="bar-track"><div class="bar-fill" style="width:3.2%; background:var(--teal);"></div></div>
+            <div class="bar-val" style="color:var(--teal);">0.13 s <span>· 4 tests</span></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label teal">Reverse-delete</div>
+            <div class="bar-track"><div class="bar-fill" style="width:3.2%; background:var(--teal);"></div></div>
+            <div class="bar-val" style="color:var(--teal);">0.13 s <span>· 4 tests</span></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Exact DP</div>
+            <div class="bar-track"><div class="bar-fill" style="width:3.1%; background:var(--ink);"></div></div>
+            <div class="bar-val">0.13 s <span>· 4 tests</span></div>
+          </div>
+        </div>
+        <p style="font-size:11.8pt; color:var(--muted); margin-top:16px;">
+          <b>Partial PR edit:</b> Weighted picks 4 fast unit tests &mdash; <b>8.4&times; faster</b> than Unweighted&rsquo;s 2 slow tests.
+        </p>
+      </div>
+
+      <!-- Right: Full Suite (All 37 of 37) -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:16px;">
+          <div class="card-label teal" style="margin-bottom:0;">Scenario B · All 37 Functions Required</div>
+          <span class="mono" style="font-size:11.5pt; font-weight:700; color:var(--teal); background:var(--teal-soft); padding:3px 9px; border-radius:999px;">72% faster</span>
+        </div>
+        <div class="bars">
+          <div class="bar-row">
+            <div class="bar-label">Run all</div>
+            <div class="bar-track"><div class="bar-fill" style="width:100%; background:#8B949E;"></div></div>
+            <div class="bar-val">4.10 s <span>· 69 tests</span></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">All affected</div>
+            <div class="bar-track"><div class="bar-fill" style="width:99.9%; background:#57606A;"></div></div>
+            <div class="bar-val">4.10 s <span>· 69 tests</span></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label crimson">Unweighted</div>
+            <div class="bar-track"><div class="bar-fill" style="width:56.5%; background:var(--crimson);"></div></div>
+            <div class="bar-val" style="color:var(--crimson);">2.32 s <span>· 8 tests</span></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label teal">Weighted</div>
+            <div class="bar-track"><div class="bar-fill" style="width:27.8%; background:var(--teal);"></div></div>
+            <div class="bar-val" style="color:var(--teal);">1.14 s <span>· 17 tests</span></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label teal">Reverse-delete</div>
+            <div class="bar-track"><div class="bar-fill" style="width:27.9%; background:var(--teal);"></div></div>
+            <div class="bar-val" style="color:var(--teal);">1.15 s <span>· 10 tests</span></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Exact DP*</div>
+            <div class="bar-track"><div class="bar-fill" style="width:27.3%; background:var(--ink);"></div></div>
+            <div class="bar-val">1.12 s <span>· 10 tests</span></div>
+          </div>
+        </div>
+        <p style="font-size:11.8pt; color:var(--muted); margin-top:16px;">
+          <b>Full suite:</b> *Exact DP ran without the 16-target limit (still took only 0.21 ms here).
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span></span>
+    <span class="page-num">4 / 6</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 4: SYNTHETIC QUALITY & SCALE ==================== -->
+<section class="slide">
+  <div>
+    <div class="eyebrow">120 Synthetic Cases &amp; 10k-Test Scale</div>
+    <h2>Synthetic &amp; Scale Results</h2>
+    <p style="font-size:13.5pt; color:var(--muted); margin-top:6px;">
+      Stress-tested on 120 random suites (60 tests, 12 targets) with overlapping coverage and skewed runtimes, plus a 10,000-test speed test.
+    </p>
+  </div>
+  <div class="body">
+    <div class="grid-2">
+      <!-- Left: Quality vs Overlap -->
+      <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div class="card-label teal">Quality · Cost Ratio vs. Overlap (Log Scale)</div>
+        <svg viewBox="0 0 490 265" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+          <line x1="52" y1="62" x2="355" y2="62" stroke="#E8E4DC" stroke-width="1"/>
+          <line x1="52" y1="138" x2="355" y2="138" stroke="#E8E4DC" stroke-width="1"/>
+          <line x1="52" y1="214" x2="355" y2="214" stroke="#1C2128" stroke-width="1.2" stroke-dasharray="3,3"/>
+          <line x1="52" y1="20" x2="52" y2="220" stroke="#C5BFB5" stroke-width="1.2"/>
+          <line x1="52" y1="220" x2="355" y2="220" stroke="#C5BFB5" stroke-width="1.2"/>
+          <text x="44" y="66" text-anchor="end" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#57606A">100&times;</text>
+          <text x="44" y="142" text-anchor="end" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#57606A">10&times;</text>
+          <text x="44" y="218" text-anchor="end" font-family="SF Mono, Menlo, monospace" font-size="11" font-weight="700" fill="#1C2128">1&times;</text>
+          <text x="52" y="237" text-anchor="middle" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#57606A">1</text>
+          <text x="112.6" y="237" text-anchor="middle" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#57606A">2</text>
+          <text x="173.2" y="237" text-anchor="middle" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#57606A">4</text>
+          <text x="233.8" y="237" text-anchor="middle" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#57606A">8</text>
+          <text x="294.4" y="237" text-anchor="middle" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#57606A">16</text>
+          <text x="355" y="237" text-anchor="middle" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#57606A">32</text>
+          <text x="203" y="257" text-anchor="middle" font-family="-apple-system, Inter, sans-serif" font-size="11.5" fill="#57606A">Tests covering each target function (log scale)</text>
+
+          <polyline fill="none" stroke="#6E7781" stroke-width="2.2" stroke-dasharray="6,4"
+            points="52,214 112.6,163 173.2,126 233.8,90 294.4,62.4 355,36"/>
+          <g fill="#FFFFFF" stroke="#6E7781" stroke-width="2">
+            <circle cx="52" cy="214" r="3.5"/><circle cx="112.6" cy="163" r="3.5"/>
+            <circle cx="173.2" cy="126" r="3.5"/><circle cx="233.8" cy="90" r="3.5"/>
+            <circle cx="294.4" cy="62.4" r="3.5"/><circle cx="355" cy="36" r="3.5"/>
+          </g>
+          <text x="364" y="34" font-family="-apple-system, Inter, sans-serif" font-size="11.5" font-weight="600" fill="#57606A">All affected</text>
+          <text x="364" y="48" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#57606A">220&times; at 32</text>
+
+          <polyline fill="none" stroke="#A61C1C" stroke-width="2.4"
+            points="52,214 112.6,195.4 173.2,177 233.8,163 294.4,164.4 355,146.8"/>
+          <g fill="#FFFFFF" stroke="#A61C1C" stroke-width="2">
+            <circle cx="52" cy="214" r="3.5"/><circle cx="112.6" cy="195.4" r="3.5"/>
+            <circle cx="173.2" cy="177" r="3.5"/><circle cx="233.8" cy="163" r="3.5"/>
+            <circle cx="294.4" cy="164.4" r="3.5"/><circle cx="355" cy="146.8" r="3.5"/>
+          </g>
+          <text x="364" y="145" font-family="-apple-system, Inter, sans-serif" font-size="11.5" font-weight="700" fill="#A61C1C">Unweighted</text>
+          <text x="364" y="159" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#A61C1C">7.7&times; at 32</text>
+
+          <polyline fill="none" stroke="#0F6E6E" stroke-width="2.8"
+            points="52,214 112.6,213.4 173.2,212 233.8,213 294.4,211.4 355,210.8"/>
+          <g fill="#0F6E6E">
+            <circle cx="52" cy="214" r="3.5"/><circle cx="112.6" cy="213.4" r="3.5"/>
+            <circle cx="173.2" cy="212" r="3.5"/><circle cx="233.8" cy="213" r="3.5"/>
+            <circle cx="294.4" cy="211.4" r="3.5"/><circle cx="355" cy="210.8" r="3.5"/>
+          </g>
+          <text x="364" y="204" font-family="-apple-system, Inter, sans-serif" font-size="11.5" font-weight="700" fill="#0F6E6E">Weighted &amp; Rev-del</text>
+          <text x="364" y="218" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#0F6E6E">1.10&times; (DP = 1.00&times;)</text>
+        </svg>
+        <p style="font-size:11.5pt; color:var(--muted); margin-top:10px;">
+          <b>120-case mean:</b> Weighted <b style="color:var(--teal);">1.06&times;</b> (max 1.44&times;) &middot; Rev-del <b>1.09&times;</b> &middot; Unweighted <b style="color:var(--crimson);">13.6&times;</b> (max 776&times;).
+        </p>
+      </div>
+
+      <!-- Right: Speed vs k at 10k Tests -->
+      <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div class="card-label teal">Speed · Selection Time at 10,000 Tests (Log Scale)</div>
+        <svg viewBox="0 0 490 265" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+          <line x1="56" y1="24" x2="355" y2="24" stroke="#EFECE6" stroke-width="1"/>
+          <line x1="56" y1="73" x2="355" y2="73" stroke="#E8E4DC" stroke-width="1"/>
+          <line x1="56" y1="122" x2="355" y2="122" stroke="#E8E4DC" stroke-width="1"/>
+          <line x1="56" y1="171" x2="355" y2="171" stroke="#E8E4DC" stroke-width="1"/>
+          <line x1="56" y1="220" x2="355" y2="220" stroke="#C5BFB5" stroke-width="1.2"/>
+          <line x1="56" y1="20" x2="56" y2="220" stroke="#C5BFB5" stroke-width="1.2"/>
+          <line x1="280.25" y1="20" x2="280.25" y2="220" stroke="#A61C1C" stroke-width="1.1" stroke-dasharray="3,3" opacity="0.55"/>
+          <text x="275" y="34" text-anchor="end" font-family="SF Mono, Menlo, monospace" font-size="10.5" fill="#A61C1C" opacity="0.85">CLI cap k=16</text>
+
+          <text x="48" y="28" text-anchor="end" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#57606A">10 s</text>
+          <text x="48" y="77" text-anchor="end" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#57606A">1 s</text>
+          <text x="48" y="126" text-anchor="end" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#57606A">100 ms</text>
+          <text x="48" y="175" text-anchor="end" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#57606A">10 ms</text>
+          <text x="48" y="224" text-anchor="end" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#57606A">1 ms</text>
+
+          <text x="56" y="237" text-anchor="middle" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#57606A">4</text>
+          <text x="130.75" y="237" text-anchor="middle" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#57606A">8</text>
+          <text x="205.5" y="237" text-anchor="middle" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#57606A">12</text>
+          <text x="280.25" y="237" text-anchor="middle" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#57606A">16</text>
+          <text x="355" y="237" text-anchor="middle" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#57606A">20</text>
+          <text x="205" y="257" text-anchor="middle" font-family="-apple-system, Inter, sans-serif" font-size="11.5" fill="#57606A">Changed target functions (k)</text>
+
+          <!-- Exact DP: y = 220 - 49*log10(ms) -->
+          <polyline fill="none" stroke="#A61C1C" stroke-width="2.6"
+            points="56,188.9 130.75,176.3 205.5,139.5 280.25,90.1 355,38.1"/>
+          <g fill="#FFFFFF" stroke="#A61C1C" stroke-width="2">
+            <circle cx="56" cy="188.9" r="3.5"/><circle cx="130.75" cy="176.3" r="3.5"/>
+            <circle cx="205.5" cy="139.5" r="3.5"/><circle cx="280.25" cy="90.1" r="3.5"/>
+            <circle cx="355" cy="38.1" r="3.5"/>
+          </g>
+          <text x="364" y="36" font-family="-apple-system, Inter, sans-serif" font-size="11.5" font-weight="700" fill="#A61C1C">Exact DP*</text>
+          <text x="364" y="50" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#A61C1C">5.15 s at k=20</text>
+
+          <!-- Weighted -->
+          <polyline fill="none" stroke="#0F6E6E" stroke-width="2.6"
+            points="56,195.6 130.75,174.2 205.5,167.1 280.25,160.4 355,149.5"/>
+          <g fill="#0F6E6E">
+            <circle cx="56" cy="195.6" r="3.5"/><circle cx="130.75" cy="174.2" r="3.5"/>
+            <circle cx="205.5" cy="167.1" r="3.5"/><circle cx="280.25" cy="160.4" r="3.5"/>
+            <circle cx="355" cy="149.5" r="3.5"/>
+          </g>
+          <text x="364" y="148" font-family="-apple-system, Inter, sans-serif" font-size="11.5" font-weight="700" fill="#0F6E6E">Weighted</text>
+          <text x="364" y="162" font-family="SF Mono, Menlo, monospace" font-size="11" fill="#0F6E6E">28 ms (seed 0)</text>
+
+          <!-- Reverse-delete -->
+          <polyline fill="none" stroke="#57606A" stroke-width="2.1" stroke-dasharray="5,4"
+            points="56,190.1 130.75,182.3 205.5,179.6 280.25,175.2 355,158.4"/>
+          <text x="364" y="182" font-family="-apple-system, Inter, sans-serif" font-size="11" fill="#57606A">Rev-del: 18 ms</text>
+        </svg>
+        <p style="font-size:11.5pt; color:var(--muted); margin-top:10px;">
+          <b>5-seed mean (k=20):</b> Weighted <b style="color:var(--teal);">15.7 ms</b> &middot; Rev-del <b>9.0 ms</b> &middot; Unweighted <b>6.9 ms</b> &middot; *Exact DP uncapped.
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>1.00&times; = exact optimal runtime · Run all omitted (137&times; mean)</span>
+    <span class="page-num">5 / 6</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 5: TAKEAWAY & LIMITS ==================== -->
+<section class="slide">
+  <div>
+    <div class="eyebrow">Conclusion · Default to Weighted Greedy</div>
+    <h2>Takeaway &amp; Limits</h2>
+  </div>
+  <div class="body">
+    <div class="grid-3">
+      <div class="card teal">
+        <div class="card-label teal">Near-Optimal</div>
+        <div class="big-stat">1.06&times;</div>
+        <p style="margin-top:8px;">Mean synthetic cost.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Proven Bound</div>
+        <div class="big-stat ink">&le; H<sub>k</sub></div>
+        <p style="margin-top:8px;">Worst-case guarantee.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Fast</div>
+        <div class="big-stat ink">15.7 ms</div>
+        <p style="margin-top:8px;">At 10,000 tests.</p>
+      </div>
+    </div>
+
+    <div class="pill-row">
+      <div class="limit-pill">Limit: Function coverage &ne; bug detection</div>
+      <div class="limit-pill">Limit: No failure-recall test</div>
+      <div class="limit-pill">Limit: Simulated delays</div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; padding-top:4px;">
+      <span style="font-size:13.5pt; color:var(--muted);">Use <b>Exact DP</b> only for <i>k</i> &le; 16 when exact optimality matters.</span>
+      <span style="font-size:20pt; font-weight:700;">Questions &amp; Live Demo</span>
+    </div>
+  </div>
+  <div class="footer">
+    <span>uv run rtso benchmark -c coverage.json</span>
+    <span class="page-num">6 / 6</span>
+  </div>
+</section>
+
+<!-- ==================== BACKUP A: EXACT DP ==================== -->
+<section class="slide">
+  <div>
+    <div class="eyebrow backup">Backup A · Complexity &amp; Exact DP</div>
+    <h2>Recurrence &amp; Time Complexity</h2>
+  </div>
+  <div class="body">
+    <div class="card" style="text-align:center; padding:24px;">
+      <div class="card-label">Base Case: F(&empty;) = 0</div>
+      <div style="font-family:Georgia, serif; font-size:24pt; font-style:italic; margin-top:6px;">
+        F(R) = min<sub> i : f &isin; C<sub>i</sub> </sub> ( c<sub>i</sub> + F(R \ C<sub>i</sub>) )
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-label teal">Time Complexities</div>
+        <ul class="clean">
+          <li><b>Forward Greedy:</b> <span class="mono">O(nk min(n, k))</span></li>
+          <li><b>Reverse-Delete:</b> <span class="mono">O(nk + n log n)</span></li>
+          <li><b>Exact Bitmask DP:</b> <span class="mono">O(E + nk + n2<sup>k</sup>)</span></li>
+        </ul>
+      </div>
+      <div class="card soft">
+        <div class="card-label">Engineering Cap (k &le; 16)</div>
+        <ul class="clean">
+          <li>2<sup>16</sup> = <b>65,536</b> states vs. 2<sup>37</sup> &approx; <b>137B</b> worst case.</li>
+          <li>Sparse Shopkit (<i>k</i> = 37) visits <b>125</b> states uncapped (0.21 ms).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Backup A · Exact DP</span>
+    <span class="page-num">B1</span>
+  </div>
+</section>
+
+<!-- ==================== BACKUP B: COUNTEREXAMPLES ==================== -->
+<section class="slide">
+  <div>
+    <div class="eyebrow backup">Backup B · Counterexamples</div>
+    <h2>Where Heuristics Break Down</h2>
+  </div>
+  <div class="body">
+    <div class="grid-3">
+      <div class="card crimson">
+        <div class="card-label crimson">Unweighted</div>
+        <h3>16&times; Spike</h3>
+        <p>Picks one <b>64 s</b> broad test over four <b>1 s</b> tests.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Reverse-Delete</div>
+        <h3>Local Trap (5 s vs. 4 s)</h3>
+        <p>Drops <b>4 s</b> cover {<i>f, g</i>}; keeps <b>2 s + 3 s</b> pair.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Reverse-Delete</div>
+        <h3>Linear Blowup</h3>
+        <p>Drops <b>1.01 s</b> broad test; pays <b><i>k</i> s</b> (<i>k</i> / 1.01&times;).</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Backup B · Approximation Theory</span>
+    <span class="page-num">B2</span>
+  </div>
+</section>
+
+<div class="nav-hint">Arrows / Space to navigate · Cmd+P for PDF</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let idx = 0;
+  function go(i) {
+    idx = Math.max(0, Math.min(slides.length - 1, i));
+    slides[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'ArrowDown', 'Space', 'PageDown'].includes(e.code)) {
+      e.preventDefault(); go(idx + 1);
+    } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.code)) {
+      e.preventDefault(); go(idx - 1);
+    }
+  });
+</script>
+</body>
+</html>
