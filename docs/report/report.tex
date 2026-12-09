@@ -18,194 +18,258 @@
 \maketitle
 
 \begin{abstract}
-Running a full regression suite after every small code change wastes time on
-unrelated tests. We built \texttt{rtso}, a Python tool that records per-test
-function coverage and runtime from a baseline \texttt{pytest} run, maps Git diffs
-to changed functions, and compares six strategies: two baselines (run all, all
-affected), three heuristics (unweighted greedy, weighted greedy, reverse-delete),
-and an exact bitmask dynamic programming (DP) solver. On a 10-target Shopkit
-refactor, runtime-aware methods cut median wall time by 97\% (4.06\,s to 0.13\,s,
-4 tests), whereas unweighted greedy picks fewer tests (2) but runs 8.4$\times$
-slower (1.10\,s). Across \QualityInstances{} synthetic cases, weighted greedy
-averages \WeightedMeanRatio$\times$ optimal runtime (median 1.000$\times$) and
-runs in \WeightedOverhead\,ms at 10,000 tests. Weighted greedy is the best
-default trade-off when function coverage is the target objective; we also
-document key trial gaps, chiefly unmeasured fault recall and simulated latencies.
+Rerunning a full regression suite after every small code change wastes time on
+tests the change cannot affect. We built \texttt{rtso}, a Python tool that runs a
+project's \texttt{pytest} suite once to record which functions each test executes
+and how long it takes, then, given a Git diff, picks a cheap set of tests that
+still executes every changed function. We model this choice as weighted set cover
+and compare six strategies on Shopkit, a \TestCount-test shopping application we
+wrote as a benchmark whose integration tests sleep to imitate network latency, and
+on \QualityInstances{} randomly generated coverage tables. When a refactor touches 10 Shopkit functions,
+the runtime-aware strategies choose 4 fast unit tests and cut median wall time
+from 4.06\,s to 0.13\,s, a 97\% reduction. The strategy that minimizes test count
+picks just 2 tests but runs 8.4 times slower, because both are slow integration
+tests. On the random tables, weighted greedy averages \WeightedMeanRatio{} times
+the optimal runtime and selects from 10,000 tests in \WeightedOverhead\,ms. We
+recommend it as the default, with the caveat that we did not measure how many real
+faults the selected tests catch.
 \end{abstract}
 
-\section{What We Tried}
+\section{Problem and Approach}
 
-\paragraph{Pipeline and Formulation.}
-\texttt{rtso} runs in two phases: (1) execute the full \texttt{pytest} suite once
-to record each test $i \in \{1,\dots,n\}$'s covered function set $C_i$ and
-elapsed runtime $c_i \ge 0$; (2) given changed target functions $U$ ($k = |U|$,
-from Git or manual input), select a subset $A$ covering every coverable target in
-$U$ and report uncoverable targets. We compare two set-cover objectives:
+Regression test selection asks which tests must be rerun after a code change, and
+it is closely related to test-suite minimization~\cite{yooharman}. \texttt{rtso}
+works in two phases. In the \emph{collection} phase it runs the full suite once
+and records, for each test $i \in \{1,\dots,n\}$, the set $C_i$ of functions the
+test executes and its runtime $c_i \ge 0$. In the \emph{selection} phase it
+receives a set $U$ of changed functions, which we call targets, with $k = |U|$.
+The targets come from a Git diff or from a list the user supplies. \texttt{rtso}
+then chooses a set of tests $A$ that together execute every target that any test
+reaches, and it reports the targets that no test reaches. We compare two
+objectives:
 \[
   \text{Weighted (runtime): } \min \sum_{i \in A} c_i
   \qquad\text{vs.}\qquad
   \text{Unweighted (count): } \min |A|.
 \]
-Objectives use saved per-test runtimes; \emph{wall time} is measured separately
-in fresh \texttt{pytest} processes (including selection and startup/teardown).
+The weighted objective is the time a developer actually waits for; the unweighted
+one is textbook set cover, included as a contrast. Both use the runtimes saved
+during collection, so we call their value the \emph{predicted runtime}. We separately measure \emph{wall time} by running each
+selected set of tests in a fresh \texttt{pytest} process; wall time includes
+\texttt{pytest} startup and the time spent selecting.
+
+\section{From Source Code to a Coverage Table}
+
+\paragraph{Which functions does each test execute?}
+\texttt{rtso} measures coverage dynamically, by watching the tests run, rather
+than from a static call graph, which Python's dynamic dispatch and monkeypatching
+make unreliable. A small \texttt{pytest} plugin starts the line tracer of the
+\texttt{coverage.py} library before the first test. Around each test, it switches
+the tracer's context label to that test's ID, so every executed line is tagged
+with the test that was running when it executed. The labeled window includes the
+test's fixture setup and teardown, and the plugin times the same window to obtain
+$c_i$. We force \texttt{coverage.py}'s C tracer, because the newer backend built
+on Python 3.12's \texttt{sys.monitoring} stops reporting a line after its first
+execution and would hide that line from every later test. After the run,
+\texttt{rtso} parses each measured file with Python's \texttt{ast} module and
+assigns every executed line to the innermost function whose body contains it. A
+test covers a function if it executed at least one line of that function's body.
+Lines outside every function are dropped, and so are a function's \texttt{def}
+line and decorators, because Python runs those when the module or class is
+imported, not when the function is called. Functions are named by file and
+qualified name, as in \texttt{shopkit/money.py::allocate}.
+
+\paragraph{Which functions did a change touch?}
+Change detection is static. \texttt{rtso} reads the changed line ranges from
+\texttt{git diff} with zero lines of context, maps removed lines to functions in
+the old version of each file and added lines to functions in the new version, and
+here counts a function's header and decorators as part of it, so edited, inserted,
+deleted, and renamed functions are all detected. Edits outside any
+function, such as to a module-level constant, are ignored by default.
+
+\paragraph{How dependable is the table?}
+Every recorded pair is real: the test did execute that function during the
+baseline run. A dynamic table can still miss dependencies in four ways. First, it
+records one execution, so a test whose path depends on randomness, the clock, or
+the environment may run different functions next time. Second, only code inside
+the configured source directories is traced, so changes to third-party packages,
+data files, configuration, or code run in a subprocess select nothing. Third, a
+fixture shared by a whole module or session is set up during the first test that
+requests it, so the functions it executes are credited to that test alone.
+Fourth, because module-level edits are ignored, changing a constant that many
+functions read selects no tests. A newly added function has no recorded coverage
+and is reported as uncoverable until the baseline is collected again, although
+any existing function edited to call it is still a target. Shopkit's tests are
+deterministic and use only per-test fixtures, so these gaps do not affect our
+measurements, but they matter on real projects.
+
+\section{Algorithms: Correctness and Complexity}
+
+Table~\ref{tab:strategies} lists the six strategies. Let $n$ be the number of
+tests, $k = |U|$ the number of targets, and $E$ the number of recorded
+test--function pairs.
 
 \begin{table}[ht]\centering\small
 \begin{tabular}{@{}llll@{}}\toprule
-Strategy & Class & Selection Rule & Runtime Guarantee \\\midrule
+Strategy & Class & Selection rule & Runtime guarantee \\\midrule
 Run all & Baseline & Select every test & --- \\
 All affected & Baseline & Select every test covering any $f \in U$ & --- \\
-Unweighted greedy & Heuristic & Maximize newly covered targets & $\le H_k$ count only \\
-Weighted greedy & Heuristic & Maximize newly covered targets / second & $\le H_k \cdot \mathrm{OPT}$ runtime \\
+Unweighted greedy & Heuristic & Maximize newly covered targets & $\le H_k$ for count only \\
+Weighted greedy & Heuristic & Maximize newly covered targets per second & $\le H_k \cdot \mathrm{OPT}$ runtime \\
 Reverse-delete & Heuristic & Drop costliest redundant affected tests & Inclusion-minimal only \\
-Exact bitmask DP & Exact & Minimum-runtime cover ($k \le 16$) & Exact optimal \\\bottomrule
+Exact bitmask DP & Exact & Minimum-runtime cover, $k \le 16$ & Exact optimum \\\bottomrule
 \end{tabular}
-\caption{Overview of the six regression test selection strategies.}
+\caption{The six regression test selection strategies.}
 \label{tab:strategies}
 \end{table}
 
-\paragraph{Evaluation Setup.}
-We evaluated all six strategies (Table~\ref{tab:strategies}) across four settings:
-(1) \textbf{Shopkit} (\TestCount{} tests, \FunctionCount{} functions, deliberate
-delays in integration tests simulating I/O), measuring real \texttt{pytest} wall
-time on a 10-target refactor (\texttt{money.py} + \texttt{pricing.py}, 6 rotated
-runs), a single-target check (\texttt{allocate}, \SmallRepeats{} runs), and
-full-suite minimization (37 targets, 3 runs); (2) \textbf{Shopkit target scaling}
-($k \in \{1, 3, 5, 10, 20, 37\}$, 10 seeds, estimated saved time);
-(3) \textbf{synthetic quality} (\QualityInstances{} cases, 60 tests, 12 targets,
-varying overlap 1--32 and runtime spread); and (4) \textbf{selection scale}
-(10,000 tests, 20 targets, 5 seeds $\times$ 10 repeats).
+\paragraph{Forward greedy, weighted and unweighted.}
+Both greedy variants maintain the set $R$ of targets not yet covered, starting
+from $R = U$. Each round computes $\text{gain}(i) = |C_i \cap R|$ for every test.
+If every gain is zero, the remaining targets are uncoverable and the loop stops.
+Otherwise unweighted greedy adds the test with the largest gain, breaking ties by
+test ID. Weighted greedy adds the test with the largest gain per second,
+$\text{gain}(i) / c_i$, treats a zero-cost test with positive gain as best, and
+breaks ties by larger gain, then lower cost, then test ID. The chosen test's
+functions are then removed from $R$.
 
-\section{Algorithm Validity, Correctness, and Complexity}
+\emph{Correctness and complexity.} Each round preserves the invariant that $R$
+holds exactly the targets in $U$ not covered by $A$ and shrinks $R$ by at least
+one, so the loop ends within $\min(n, k)$ rounds with every coverable target
+covered. Scanning $n$ tests per round gives
+$O(nk\min(n,k))$ time and $O(n+k)$ extra space.
 
-Let $n$ be the number of tests, $k = |U|$ the requested targets, and $E$ the
-recorded test--function pairs.
-
-\paragraph{Forward Greedy (Weighted and Unweighted).}
-Initialize uncovered targets $R = U$. Each round computes
-$\text{gain}(i) = |C_i \cap R|$. If all gains are zero, stop and report $R$ as
-uncoverable. Otherwise, unweighted greedy maximizes $\text{gain}(i)$ (tie-break:
-test ID) and weighted greedy maximizes $\text{gain}(i) / c_i$ (zero-cost
-positive-gain tests first; tie-break: higher gain, lower cost, test ID), adds the
-winner to $A$, and sets $R \leftarrow R \setminus C_i$.
-
-\emph{Correctness \& complexity:} The invariant that $R$ holds exactly the
-uncovered targets in $U$ is preserved at each step; each round shrinks $R$ by at
-least 1, so the loop terminates in $\le \min(n, k)$ rounds with complete coverage
-of all coverable targets. Scanning $n$ tests per round gives $O(nk\min(n,k))$
-time and $O(n+k)$ extra space.
-
-\emph{Approximation bound:} Weighted greedy attains cost $\le H_k \cdot \mathrm{OPT}$,
+\emph{Approximation bound.} Weighted greedy pays at most $H_k \cdot \mathrm{OPT}$,
 where $H_k = \sum_{j=1}^k 1/j \le 1 + \ln k$~\cite{chvatal}. When $r$ coverable
-targets remain, some optimal test has cost-per-new-target $\le \mathrm{OPT}/r$;
-charging each chosen test's cost equally to its newly covered targets sums to at
-most $\mathrm{OPT} \cdot H_k$. Unweighted greedy shares this bound for \emph{test
-count} only, not runtime.
+targets remain, some test in an optimal cover pays at most $\mathrm{OPT}/r$ per
+newly covered target, so greedy pays no more than that. Charging each chosen
+test's cost equally to the targets it newly covers and summing over targets gives
+at most $\mathrm{OPT} \cdot H_k$. Unweighted greedy has the same bound for test
+count, but none for runtime.
 
-\paragraph{Reverse-Delete.}
-Start with all affected tests ($D_i = C_i \cap U \neq \emptyset$) and track
-$\text{count}[f]$, the number of selected tests covering target $f$. Visit tests
-from highest cost to lowest (tie-break: test ID); remove test $i$ and decrement
-$\text{count}[f]$ for $f \in D_i$ iff $\text{count}[f] > 1$ for every $f \in D_i$.
+\paragraph{Reverse-delete.}
+Reverse-delete starts from every affected test, meaning every test $i$ whose
+target set $D_i = C_i \cap U$ is nonempty, and keeps $\text{count}[f]$, the number
+of selected tests that cover target $f$. It visits tests from most to least
+expensive, breaking ties by test ID. It removes test $i$, and decrements
+$\text{count}[f]$ for each $f \in D_i$, exactly when $\text{count}[f] > 1$ for
+every $f \in D_i$.
 
-\emph{Correctness \& complexity:} Counts stay positive throughout, preserving
-coverage. Every retained test had some target with count 1 when visited, and
-later deletions cannot restore coverage, proving \emph{inclusion-minimality} (no
-single kept test is redundant), though not minimum cost. Computing $D_i$ takes
-$O(nk)$, sorting takes $O(n\log n)$, and count updates take $O(n + \sum |D_i|)$,
-giving $O(nk + n\log n)$ total time.
+\emph{Correctness and complexity.} Counts never reach zero, so coverage is
+preserved. Every retained test had a target with count 1 when visited, and later
+deletions only lower counts, so the result is \emph{inclusion-minimal}, though
+not necessarily minimum-cost. Computing every
+$D_i$ takes $O(nk)$ time, sorting takes $O(n\log n)$, and the count updates take
+$O(n + \sum_i |D_i|)$, for $O(nk + n\log n)$ in total.
 
-\paragraph{Exact Bitmask DP.}
-Filter uncoverable targets and encode remaining subsets $R$ as $k$-bit masks.
-With base case $F(\emptyset) = 0$, fix the first uncovered target $f \in R$ in
-sorted order and evaluate:
+\paragraph{Exact bitmask DP.}
+After discarding uncoverable targets, we encode each subset $R$ of remaining
+targets as a $k$-bit mask. With base case $F(\emptyset) = 0$, we fix the first
+uncovered target $f \in R$ in sorted order and evaluate
 \[
   F(R) = \min_{i:\, f \in C_i} \bigl( c_i + F(R \setminus C_i) \bigr),
 \]
-caching optimal values and argmin test indices for reconstruction.
+memoizing each optimal value and the test that achieves it so that the selection
+can be reconstructed.
 
-\emph{Correctness \& complexity:} By induction on $|R|$, every valid cover of
-nonempty $R$ must pick a test $i$ covering $f$ plus a valid cover of the strictly
-smaller set $R \setminus C_i$, proving exact optimality and termination. With at
-most $2^k$ states and $n$ candidates per state, total time (including mask setup)
-is $O(E + nk + n 2^k)$. We cap $k \le 16$ ($\le 65{,}536$ states vs.\
-$2^{37} > 1.37 \times 10^{11}$ for all Shopkit functions); benchmarks mark
-$k > 16$ as skipped.
+\emph{Correctness and complexity.} We argue by induction on $|R|$. Every valid
+cover of a nonempty $R$ must contain some test $i$ that covers $f$, and the rest
+of that cover must cover $R \setminus C_i$, a strictly smaller set. The recurrence
+tries every such $i$, so it is exact, and it terminates because each call recurses
+on a smaller set. There are at most $2^k$ states with at most $n$ candidates each,
+so total time, including building the masks, is $O(E + nk + n 2^k)$. We cap $k$ at
+16, which allows at most 65,536 states; targeting all 37 Shopkit functions would
+allow $2^{37} > 1.37 \times 10^{11}$. Benchmarks report the DP as skipped above
+the cap.
 
-\paragraph{Separating Counterexamples.}
-Three constructions separate coverage preservation, logarithmic approximation,
-and exact optimality:
-\begin{itemize}
-  \item \textbf{Unweighted runtime spike ($16\times$ OPT):} 4 targets, one 64\,s
-  broad test vs.\ four 1\,s tests; unweighted picks the 64\,s test.
-  \item \textbf{Reverse-delete local trap (5\,s vs.\ 4\,s):} A covers $\{f,g\}$
-  in 4\,s; B covers $\{f\}$ in 2\,s; C covers $\{g\}$ in 3\,s. Reverse-delete
-  drops A first and pays 5\,s.
-  \item \textbf{Reverse-delete linear blowup ($k/1.01\times$):} $k \ge 2$ tests
-  of 1\,s plus one 1.01\,s broad test covering all $k$ targets. Reverse-delete
-  drops the broad test and pays $k$\,s—no logarithmic runtime bound exists.
-\end{itemize}
-Weighted greedy can also approach $H_k$: tests costing $1/k,\dots,1$ plus a
-1.001 broad test~\cite{chvatal}.
+\paragraph{Separating examples.}
+Small constructions show that the guarantees genuinely differ. With 4 targets,
+one 64\,s test covering all of them, and four 1\,s tests covering one each,
+unweighted greedy picks the 64\,s test and pays 16 times the optimum. If test A
+covers $\{f,g\}$ in 4\,s, B covers $\{f\}$ in 2\,s, and C covers $\{g\}$ in
+3\,s, reverse-delete removes A first and pays 5\,s instead of 4\,s. With $k \ge 2$
+single-target tests of 1\,s and one 1.01\,s test covering all $k$ targets,
+reverse-delete removes the broad test and pays $k$\,s, so it has no logarithmic
+bound. Weighted greedy's ratio can approach $H_k$, using single-target tests
+costing $1/k,\dots,1$ and a broad test costing 1.001~\cite{chvatal}.
 
 \section{Experimental Results}
 
-\subsection{Shopkit: 10-Target Feature Refactor (Actual Wall Time)}
-To test a realistic multi-test cover where all six strategies—including Exact
-DP—execute, we targeted 10 functions in \texttt{money.py} (5) and
-\texttt{pricing.py} (5, excluding \texttt{\_\_init\_\_}), running each selected
-suite 6 times in cyclically rotated order (36 runs; all passed).
+\paragraph{Benchmarks.}
+Shopkit is a small shopping-cart application we wrote for this project, with
+\FunctionCount{} functions covering money arithmetic, pricing, inventory, the
+catalog, and checkout, and a \TestCount-test suite. Its unit tests run in under a
+millisecond, while its integration tests sleep to stand in for a payment gateway
+round trip and take hundreds of milliseconds, which is what makes the choice of
+tests matter. We measured wall time for three Shopkit changes and
+predicted runtime for ten random sets of $k$ changed functions at each
+$k \in \{1, 3, 5, 10, 20, 37\}$. We also generated \QualityInstances{} random
+tables with 60 tests and 12 functions, where every function is covered by the
+same number of random tests, from 1 to 32, and runtimes are log-normal with
+spread $\sigma$ from 0, meaning equal runtimes, to 2. Finally, we timed selection
+on five random tables with 10,000 tests and 20 targets.
+
+\subsection{Shopkit: A 10-Function Refactor}
+To get a realistic change that needs several tests and is small enough for the
+exact DP, we marked as changed the five functions in \texttt{money.py} and the
+five functions other than the constructor in \texttt{pricing.py}. We ran the six
+selected test sets back to back six times, rotating which strategy went first so
+that none consistently benefited from warm caches. All runs passed.
 
 \begin{figure}[ht]\centering
-\includegraphics[width=0.84\linewidth]{ten_targets.pdf}
-\caption{Actual wall time for the 10-target Shopkit refactor (medians over 6
-rotated \texttt{pytest} runs, including selection and startup, excluding baseline
-collection).}
+\includegraphics[width=0.78\linewidth]{ten_targets.pdf}
+\caption{Wall time for the 10-function Shopkit refactor: median of 6 runs, including
+selection and \texttt{pytest} startup but not the one-time baseline collection.}
 \label{fig:ten_targets}
 \end{figure}
 
-In Figure~\ref{fig:ten_targets}, \texttt{run\_all} took 4.06\,s (69 tests) and
-\texttt{all\_affected} still took 3.91\,s (39 tests) because broad integration
-tests touch pricing helpers. Unweighted greedy picked the fewest tests (2) yet
-ran in 1.10\,s (slow integration tests). All three runtime-aware methods picked 4
-fast unit tests and finished in 0.13\,s—a 97\% cut vs.\ \texttt{run\_all} and
-8.4$\times$ faster than unweighted (with $\approx 0.1$\,s fixed \texttt{pytest}
-startup). On a secondary single-target check (\texttt{money.py::allocate},
-\SmallRepeats{} runs), run-all took \SmallFullTime\,s (69), all-affected took
-\SmallAffectedTime\,s (5), unweighted took \SmallUnweightedTime\,s (1 slow
-integration test via ID tie-break), and all runtime-aware methods picked the same
-0.65\,ms unit test (0.11--0.12\,s wall time).
+As Figure~\ref{fig:ten_targets} shows, running every test took 4.06\,s. Running
+every affected test still took 3.91\,s for 39 tests, because the slow integration
+tests pass through the pricing helpers and therefore count as affected.
+Unweighted greedy chose just 2 tests, but both were integration tests, so it took
+1.10\,s. Weighted greedy, reverse-delete, and exact DP each chose 4 unit tests and
+finished in 0.13\,s, which is 97\% faster than running everything and 8.4 times
+faster than unweighted greedy. Nearly all of that is \texttt{pytest} startup.
 
-\subsection{Shopkit: Full-Suite Minimization and Target Scaling}
-Table~\ref{tab:full_suite} shows actual wall time when targeting all
-\FunctionCount{} Shopkit functions (3 runs). Although the CLI caps Exact DP at
-$k \le 16$ for worst-case safety, Shopkit's modular structure means uncapped
-top-down DP visits only 125 reachable states (0.21\,ms) and finds the exact
-10-test optimum (0.978\,s est., 1.120\,s wall)—the same 10 tests selected by
-reverse-delete (1.145\,s wall). Weighted greedy (\WeightedTime\,s,
-\WeightedCount{} tests) matches them in wall time ($\approx$72\% cut), whereas
-unweighted picks fewer (\UnweightedCount{}) slower tests (\UnweightedTime\,s).
-Across sampled target counts (10 seeds, saved runtimes), all-affected already
-retains \AffectedSingle\% of suite runtime at $k=1$ and 3.93\,s (40.0 tests) at
-$k=10$; at $k=10$, unweighted averages 0.97\,s (3.6 tests), weighted averages
-0.28\,s (6.5 tests), and reverse-delete and exact DP average 0.25\,s (4.9 tests).
+When only \texttt{allocate} in \texttt{money.py} changed, over \SmallRepeats{}
+runs, running everything took \SmallFullTime\,s and the 5 affected tests
+\SmallAffectedTime\,s. All 5 tie for unweighted greedy, which takes the first by
+ID, a slow integration test, and needs \SmallUnweightedTime\,s. The
+runtime-aware strategies chose a 0.65\,ms unit test and finished in 0.11 to
+0.12\,s.
+
+\subsection{Shopkit: Minimizing the Whole Suite, and Varying the Change Size}
+Table~\ref{tab:full_suite} treats all \FunctionCount{} functions as changed, which
+amounts to shrinking the whole suite while keeping its function coverage. This
+exceeds the DP's cap of 16 targets, but we also ran the DP without the cap.
+Shopkit's coverage is sparse, so the memoized recursion reaches only 125
+distinct sets of uncovered functions and finishes in 0.21\,ms. The optimum is 10
+tests with a predicted runtime of 0.978\,s, and reverse-delete found exactly the
+same 10 tests. Weighted greedy chose \WeightedCount{} tests with a predicted
+runtime only 0.008\,s higher; all three cut wall time by 72\%. Unweighted greedy chose
+\UnweightedCount{} tests but needed \UnweightedTime\,s.
 
 \begin{table}[ht]\centering\small
 \begin{tabular}{@{}lrrr@{}}\toprule
-Strategy & Selected tests & Est.\ saved time (s) & Actual wall time (s) \\\midrule
+Strategy & Selected tests & Predicted runtime (s) & Wall time (s) \\\midrule
 \ResultRows
-Exact DP (uncapped$^*$) & 10 & 0.978 & 1.120 \\\bottomrule
+Exact DP, no cap$^*$ & 10 & 0.978 & 1.120 \\\bottomrule
 \end{tabular}
-\caption{Full-suite Shopkit minimization (all \FunctionCount{} functions targeted).
-$^*$CLI enforces $k \le 16$; uncapped top-down DP solves sparse Shopkit in
-0.21\,ms (125 states, identical 10-test set to reverse-delete).}
+\caption{Minimizing the whole Shopkit suite, with all \FunctionCount{} functions as
+targets. $^*$The tool enforces $k \le 16$; we lifted the cap for this row only.}
 \label{tab:full_suite}
 \end{table}
 
-\subsection{Synthetic Quality (\QualityInstances{} Cases) and Scale}
-Because Shopkit's clean split between fast unit tests and slow integration tests
-allows both runtime-aware heuristics to match Exact DP, we evaluated
-\QualityInstances{} synthetic cases (60 tests, 12 targets) varying overlap and
-runtime spread (Table~\ref{tab:quality}, Figure~\ref{fig:overlap}).
+For random changes, running every affected test already costs
+\AffectedSingle\% of the suite's predicted runtime when one function changes, and
+3.93\,s for 40 tests when 10 change. At 10 changed functions, unweighted greedy averages 0.97\,s for 3.6 tests,
+weighted greedy 0.28\,s for 6.5 tests, and reverse-delete and exact DP 0.25\,s for
+4.9 tests.
+
+\subsection{Random Coverage Tables: Solution Quality and Speed}
+Shopkit splits so cleanly into cheap and expensive tests that both runtime-aware
+heuristics reach the optimum on it, so we compared every strategy against the exact
+optimum on the random tables (Table~\ref{tab:quality}, Figure~\ref{fig:overlap}).
 
 \begin{table}[ht]\centering\small
 \begin{tabular}{@{}lrrrrr@{}}\toprule
@@ -214,64 +278,73 @@ Strategy & Median & Mean & Maximum & Mean & Median \\\midrule
 \QualityRows
 \bottomrule
 \end{tabular}
-\caption{Synthetic quality across \QualityInstances{} cases (1.000 = optimal).}
+\caption{Solution quality on \QualityInstances{} random coverage tables; 1.000 is optimal.}
 \label{tab:quality}
 \end{table}
 
-Weighted greedy hit exact optimum in \WeightedOptimal/\QualityInstances{} cases
-(mean \WeightedMeanRatio$\times$, max \WeightedMaxRatio$\times$), edging out
-reverse-delete (\ReverseOptimal/\QualityInstances{}, mean \ReverseMeanRatio$\times$,
-max \ReverseMaxRatio$\times$). Unweighted greedy approached minimum count
-(\UnweightedMeanCount$\times$) but averaged 13.6$\times$ optimal runtime (max
-\UnweightedMaxCost$\times$). At max runtime spread, weighted averaged
-\WeightedSkewRatio$\times$ vs.\ \UnweightedSkewRatio$\times$ for unweighted. At
-10,000 tests and 20 targets (5 seeds $\times$ 10 repeats), selection took
-\UnweightedOverhead\,ms (unweighted), \ReverseOverhead\,ms (reverse-delete), and
-\WeightedOverhead\,ms (weighted); Exact DP was skipped ($k > 16$).
+Weighted greedy found an optimal selection in \WeightedOptimal{} of
+\QualityInstances{} tables, with a mean of \WeightedMeanRatio{} and a worst case of
+\WeightedMaxRatio{} times the optimal runtime. Reverse-delete was optimal in
+\ReverseOptimal{}, with a mean of \ReverseMeanRatio{} and a worst case of
+\ReverseMaxRatio. Unweighted greedy came close to the minimum test count,
+averaging \UnweightedMeanCount{} times the minimum, but its runtime averaged 13.6
+times the optimum and reached \UnweightedMaxCost{} times in the worst table. The
+gap widens as runtimes become more uneven: at $\sigma = 2$, weighted greedy
+averaged \WeightedSkewRatio{} times the optimum and unweighted greedy
+\UnweightedSkewRatio{} times. On tables with 10,000 tests and 20 targets,
+selection took \UnweightedOverhead\,ms for unweighted greedy,
+\ReverseOverhead\,ms for reverse-delete, and \WeightedOverhead\,ms for weighted
+greedy, far less than one integration test; exact DP was skipped there.
 
 \begin{figure}[ht]\centering
-\includegraphics[width=0.72\linewidth]{overlap_cost.pdf}
-\caption{Runtime ratio relative to Exact DP as coverage overlap grows (means and
-ranges over 12 seeds, log vertical axis).}
+\includegraphics[width=0.66\linewidth]{overlap_cost.pdf}
+\caption{Runtime relative to the exact optimum as the number of tests covering
+each function grows. Lines are means and bands are ranges over 12 tables; the
+vertical axis is logarithmic.}
 \label{fig:overlap}
 \end{figure}
 
-\section{Gaps in the Trial and Threats to Validity}
+\section{Limitations and Threats to Validity}
+\label{sec:limits}
 
 \begin{enumerate}
-  \item \textbf{Function coverage $\neq$ fault detection:} Recording executed
-  functions ignores inputs, branches, and assertion strength; a fast unit test
-  covering $f$ is not equivalent to an integration test covering $f$.
-  \item \textbf{Unmeasured failure recall:} We did not run mutation testing or
-  historical bug commits; omitted tests may catch real regressions when the
-  selected subset passes.
-  \item \textbf{Why heuristics tied on Shopkit:} Shopkit's bimodal gap ($<1$\,ms
-  unit tests vs.\ hundreds of ms simulated-delay integration tests) makes it easy
-  for heuristics to match Exact DP; harder overlap was tested synthetically.
-  \item \textbf{Controlled benchmark:} Shopkit is one small app (\TestCount{}
-  tests) with synthetic sleeps rather than real database/network I/O.
-  \item \textbf{Runtime drift and excluded baseline cost:} Saved runtimes drift
-  across CI runs, fixed \texttt{pytest} startup ($\approx 0.1$\,s) bounds small
-  runs, and per-change timings exclude the initial baseline collection run.
-  \item \textbf{Exact DP target cap ($k \le 16$):} Exponential $O(n 2^k)$ scaling
-  prevents exact optima on large target sets without an ILP solver.
+  \item \textbf{Executing a function is not testing it, and we did not measure
+  fault detection.} Function coverage ignores inputs, branches, and assertion
+  strength, so a fast unit test that calls $f$ may check far less than an
+  integration test that also calls $f$. We ran no mutation testing and replayed no
+  historical bugs, so a selected set can pass while an omitted test would fail.
+  \item \textbf{Shopkit is small and easy.} It is one application with
+  \TestCount{} tests, and its slow tests sleep rather than touch a real database
+  or network. The gap between sub-millisecond unit tests and integration tests
+  that take hundreds of milliseconds makes it easy for the heuristics to match
+  the exact DP; the harder cases were tested only on random tables.
+  \item \textbf{Recorded runtimes are estimates.} They are measured under the
+  coverage tracer and drift between runs and machines. About 0.1\,s of
+  \texttt{pytest} startup dominates small selections, and our per-change timings
+  leave out the one-time cost of collecting the baseline.
+  \item \textbf{The exact DP is limited to 16 targets.} Exact optima for larger changes
+  would need an integer linear programming solver.
 \end{enumerate}
 
 \section{Conclusion}
-When function coverage is the target objective, \textbf{weighted greedy} is the
-best default trade-off: it matches Exact DP on Shopkit (97\% wall-time cut on a
-10-target refactor, 72\% on the full suite), averages \WeightedMeanRatio$\times$
-optimal across \QualityInstances{} synthetic cases, holds a proven $H_k$
-worst-case guarantee that reverse-delete lacks, and selects from 10,000 tests in
-\WeightedOverhead\,ms. Use Exact DP only when $k \le 16$ and exact minimum
-runtime matters. Future work should measure fault-detection recall via mutation
-testing on real Python repositories.
+When the goal is to cover the changed functions, \textbf{weighted greedy} is the
+best default. It matched the exact DP on Shopkit, averaged \WeightedMeanRatio{} times the
+optimal runtime on random tables, carries a proven $H_k$ bound that reverse-delete
+lacks, and selects from 10,000 tests in \WeightedOverhead\,ms. Future work should measure fault detection with mutation testing on real Python
+projects.
+
+\section{Division of Labor}
+\textbf{[TODO: fill in before submitting.]} Kevin: \ldots. Chaithat: \ldots.
 
 \begin{thebibliography}{9}
 \bibitem{chvatal}
 V.~Chv\'atal, ``A Greedy Heuristic for the Set-Covering Problem,''
 \emph{Mathematics of Operations Research}, 4(3):233--235, 1979.
 \href{https://doi.org/10.1287/moor.4.3.233}{doi:10.1287/moor.4.3.233}.
+\bibitem{yooharman}
+S.~Yoo and M.~Harman, ``Regression Testing Minimization, Selection and
+Prioritization: A Survey,'' \emph{Software Testing, Verification and Reliability},
+22(2):67--120, 2012.
 \end{thebibliography}
 
 \end{document}
