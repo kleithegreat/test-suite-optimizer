@@ -115,18 +115,12 @@ To add a strategy, write a function accepting `(table, targets)` and returning a
 `SelectionResult`, then register it in `STRATEGIES`. Benchmarking includes it
 automatically, and `select --strategy` makes it available for selection.
 
-## Graphs and report
+## Report, slides, and interactive demo
 
-The current evaluation is in [docs/report/report.pdf](docs/report/report.pdf).
-Graphs are in `results/figures/`; raw CSVs and run metadata are in `results/`.
-It compares all six strategies on Shopkit and controlled synthetic datasets.
-The main execution comparison targets only `shopkit/money.py::allocate`, so
-all affected can exclude unrelated tests. Actual runs and runtime estimates
-are labeled separately.
-
-The editable LaTeX source is `docs/report/report.tex`, styled like the report on
-`main`. Building it requires `pdflatex` and the packages listed in its preamble
-(including Libertine and booktabs).
+- **Report:** [docs/report/report.pdf](docs/report/report.pdf) (editable standard LaTeX source in `docs/report/report.tex`; builds with `pdflatex` using `geometry`, `amsmath`, `booktabs`, `graphicx`, and `hyperref`).
+- **Presentation slides:** [docs/presentation/rtso_presentation.pdf](docs/presentation/rtso_presentation.pdf) (source in `docs/presentation/rtso_presentation.html`).
+- **Interactive algorithm walkthrough:** [docs/presentation/algorithm_demo.html](docs/presentation/algorithm_demo.html) (open directly in any browser to step through weighted greedy, reverse-delete, and exact DP).
+- **Data & figures:** Graphs live in `results/figures/`; raw CSVs and run metadata live in `results/`. Actual `pytest` wall-time runs and saved-runtime estimates are reported separately.
 
 To regenerate everything:
 
